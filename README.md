@@ -1,12 +1,21 @@
-# OldWars — Crônicas de Auren | v0.1 offline
+# OldWars — Crônicas de Auren | v0.2 offline
 
 Jogo de estratégia medieval original para navegador, em português, com JavaScript puro, HTML e CSS. Não exige instalação, servidor, banco de dados ou internet.
 
+## Visual v0.2
+
+- Interface medieval com pergaminho, bronze, madeira e bordô, navegação superior e recursos ilustrados.
+- Aldeia clicável com 18 edifícios individuais e quatro estágios visuais (1–5, 6–10, 11–20, 21–30), conforme os limites de nível de cada edifício. Terrenos vazios mostram uma prévia do edifício; obras exibem o tempo restante.
+- 12 ilustrações originais de tropas no recrutamento, guarnição e seleção de missões.
+- Mapa ilustrado com terrenos, castelos variáveis por nível, bandeiras por casa, zoom, arraste, filtros, minimapa, busca por coordenadas e linhas de movimentação.
+- Painel administrativo separado visualmente; mantém todas as funções.
+- O motor de simulação e a chave de salvamento local da v0.1 foram preservados. O jogo continua solo/offline, mesmo hospedado.
+
 ## Como abrir
 
-- Extraia a pasta OldWars do ZIP.
+- Clone ou baixe o repositório.
 - Abra `index.html` com Chrome, Edge, Firefox ou outro navegador moderno.
-- A versão independente `OldWars.html` (entregue separadamente) reúne a interface, motor, estilos e imagem em um único arquivo.
+- Você também pode jogar pela hospedagem GitHub Pages: https://lzzamboniofc.github.io/OldWars/ (quando habilitada).
 
 O jogo salva automaticamente a partida em localStorage. Mantenha o arquivo no mesmo local e use o mesmo navegador/perfil para carregar o progresso. O suporte a armazenamento em arquivos locais depende do navegador; use **Administração → Backup → Exportar progresso** regularmente. A importação substitui a partida atual.
 
@@ -24,10 +33,11 @@ O menu Administração é intencionalmente aberto no modo offline.
 
 ## Arquivos
 - `index.html`: estrutura da interface.
-- `style.css`: tema responsivo.
+- `style.css`: componentes e estrutura base.
+- `theme.css`: nova identidade visual medieval responsiva.
 - `engine.js`: regras, economia, filas, combate, IA, validação do save.
 - `app.js`: interface, administração, armazenamento, eventos.
-- `assets/village.webp`: ilustração original para o jogo.
+- `assets/`: atlases de arte originais (4 estágios de edifícios, tropas, recursos, terrenos e cenário da aldeia).
 - `tests/`: testes sem dependências externas.
 
 ## Testes
@@ -35,8 +45,9 @@ Com Node.js instalado, execute dentro da pasta:
 ```sh
 node tests/engine.test.js
 node tests/ui-smoke.test.js
+node tests/visual.test.js
 ```
-O primeiro testa a simulação, o segundo executa a renderização e principais ações em um DOM simplificado. Não substitui um teste visual e interativo em um navegador real.
+O primeiro testa a simulação, o segundo executa a renderização e principais ações em um DOM simplificado e o terceiro verifica a presença dos novos assets e controles. Não substitui um teste visual e interativo em um navegador real.
 
-## Limitações da v0.1
-Este é um jogo solo local: não há servidor, autenticação, multiplayer ou alianças entre pessoas. A IA é simples, o combate é determinístico, e a imagem panorâmica é ilustrativa (não muda com níveis). Os tempos de partida são medidos pelo relógio local. A simulação calcula o progresso ao reabrir a página. Para preservar performance, a IA processa no máximo as últimas 24 horas de inatividade, enquanto a produção e as filas pendentes são processadas no intervalo completo. O balanceamento ainda é inicial e pode ser ajustado no Admin. Na futura versão online, regras, relógio, permissões e dados deverão migrar para o servidor; localStorage e controle administrativo aberto não fornecem segurança online.
+## Limitações da v0.2
+Este é um jogo solo local: não há servidor, autenticação, multiplayer ou alianças entre pessoas. A IA é simples, o combate é determinístico; a aldeia usa sprites em quatro estágios e o terreno é um cenário fixo. Os tempos de partida são medidos pelo relógio local. A simulação calcula o progresso ao reabrir a página. Para preservar performance, a IA processa no máximo as últimas 24 horas de inatividade, enquanto a produção e as filas pendentes são processadas no intervalo completo. O mapa é o mundo de 19 × 15 células da v0.1, e o balanceamento ainda é inicial e pode ser ajustado no Admin. Na futura versão online, regras, relógio, permissões e dados deverão migrar para o servidor; localStorage e controle administrativo aberto não fornecem segurança online.

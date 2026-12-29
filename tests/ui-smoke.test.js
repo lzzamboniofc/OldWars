@@ -9,14 +9,21 @@ ctx.window=ctx;ctx.addEventListener=()=>{};ctx.scrollTo=()=>{};
 for(const file of ['engine.js','app.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),ctx);
 const content=()=>doc.querySelector('#main').innerHTML;
 function click(dataset){let el={dataset,disabled:false};for(const cb of events.click||[])cb({target:{closest(q){return q.includes('confirm-import')?null:el;}}});}
-assert(content().includes('Valedoferro'));assert(content().includes('Visão geral'));
+assert(content().includes('Valedoferro'));assert(content().includes('Vista da aldeia'));
+assert.equal((content().match(/data-action="select-building"/g)||[]).length,18);
+assert.equal((content().match(/class="troop-summary /g)||[]).length,12);
+click({action:'select-building',key:'barracks'});assert(content().includes('Abrir quartel'));
 for(const [page,title] of [['build','Construções'],['military','Exército'],['research','Academia'],['market','Mercado'],['map','Mapa mundial'],['reports','Relatórios'],['ranking','Ranking'],['admin','Administração'],['settings','Configurações']]){click({page});assert(content().includes(title),page);}
 click({page:'admin'});for(const [key,title] of [['world','Configurações do mundo'],['rules','Editar regras'],['missions','Todas as movimentações'],['logs','Histórico administrativo'],['backup','Progresso local'],['villages','Dados da aldeia']]){click({action:'admin-tab',key});assert(content().includes(title),key);}
 click({action:'fill-res'});let data=JSON.parse(mem['oldwars-world-v1']);assert.equal(data.villages[0].resources.wood,3000);
 click({action:'all-build',level:'10'});data=JSON.parse(mem['oldwars-world-v1']);assert.equal(data.villages[0].buildings.castle,10);
+click({page:'overview'});assert(content().includes('data-stage="2"'));
+click({page:'admin'});click({action:'all-build',level:'max'});data=JSON.parse(mem['oldwars-world-v1']);assert.equal(data.villages[0].buildings.castle,30);
+click({page:'overview'});assert(content().includes('data-stage="4"'));
+click({page:'admin'});click({action:'all-build',level:'10'});
 click({action:'add-troops',count:'100'});data=JSON.parse(mem['oldwars-world-v1']);assert.equal(data.villages[0].troops.spear,125);
 click({page:'build'});click({action:'build',key:'castle'}); // May exceed current stock; must remain operational regardless.
 assert(content().includes('Castelo'));
-click({page:'map'});click({action:'select-target',id:'n2'});assert(content().includes('Ponte dos Corvos'));
+click({page:'map'});assert.equal((content().match(/class="tile /g)||[]).length,285);click({action:'map-filter',key:'rivals'});assert(content().includes('filtered'));click({action:'map-zoom',delta:'8'});assert(content().includes('--cell:57px'));click({action:'center-target',id:'home'});assert(content().includes('Sua aldeia atual'));click({action:'select-target',id:'n2'});assert(content().includes('Ponte dos Corvos'));
 click({action:'mission',id:'n2',type:'attack'});assert(doc.querySelector('#modal-content').innerHTML.includes('Confirmar ataque'));
 console.log('OK: renderização de todas as páginas, abas admin, recursos, níveis, tropas, mapa e modal de ataque.');
