@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict');
+require('../engine.js');const E=global.OW;
+function world(){const s=E.fresh(Date.now()-1000);s.settings.ai=false;E.applyRules(s);return s;}
+let s=world(),v=E.current(s),initial=v.resources.wood;
+E.tick(s,s.last+10000);assert(v.resources.wood>initial);
+const old=v.buildings.lumber;E.enqueueBuild(s,v,'lumber');E.tick(s,v.queues.build[0].end+1);assert.equal(v.buildings.lumber,old+1);assert.equal(v.queues.build.length,0);
+E.enqueueTrain(s,v,'spear',5);let n=v.troops.spear;E.tick(s,v.queues.train[0].end+1);assert.equal(v.troops.spear,n+5);
+assert.throws(()=>E.enqueueTrain(s,v,'royal',1),/Requisitos/);
+const gold=v.resources.gold;E.enqueueBuild(s,v,'castle');const q=v.queues.build[0];E.cancel(s,v,'build',q.id);assert.equal(v.queues.build.length,0);
+v.buildings.academy=2;for(const k in v.resources)v.resources[k]=3000;E.enqueueResearch(s,v,'attack');E.tick(s,v.queues.research[0].end+1);assert.equal(v.tech.attack,1);
+v.buildings.market=1;v.resources.wood=1000;v.resources.iron=0;assert.equal(E.trade(s,v,'wood','iron',100),72);assert.equal(v.resources.wood,900);assert.equal(v.resources.iron,72);
+let target=E.lookup(s,'n1');v.troops.sword=1000;let troops={sword:300};E.send(s,v,target,troops,'raid');assert.equal(v.troops.sword,700);let m=s.missions[0];E.tick(s,m.end+1);assert(s.reports.some(r=>r.kind==='battle'&&r.title.includes('Vitória')));assert.equal(s.missions[0].phase,'return');E.tick(s,s.missions[0].end+1);assert.equal(s.missions.length,0);assert(v.troops.sword>700);
+target=E.lookup(s,'n2');v.troops.commander=2;E.send(s,v,target,{sword:600,commander:1},'conquer');E.tick(s,s.missions[0].end+1);assert.equal(target.owner,'player');assert(target.troops.sword>0);assert.equal(E.own(s).length,2);assert.throws(()=>E.send(s,v,target,{sword:1},'attack'),/própria/);
+v.troops.spear=50;E.send(s,v,target,{spear:10},'support');E.tick(s,s.missions[0].end+1);assert(target.troops.spear>=10);
+target=E.lookup(s,'a1');v.troops.scout=50;E.send(s,v,target,{scout:50},'spy');E.tick(s,s.missions[0].end+1);assert(s.reports.some(r=>r.kind==='spy'));
+s.settings.paused=true;const before=v.resources.food, end=s.missions[0].end;E.tick(s,s.last+5000);assert.equal(v.resources.food,before);assert.equal(s.missions[0].end,end+5000);s.settings.paused=false;
+s.rules={troops:{spear:{atk:123,cost:[1,2,3,4,5]}}};E.applyRules(s);assert.equal(E.TROOPS.spear.atk,123);assert.equal(E.trainingCost('spear',2).wood,2);s.rules={};E.applyRules(s);assert.equal(E.TROOPS.spear.atk,22);
+const restored=E.validate(JSON.parse(JSON.stringify(s)));assert.equal(restored.villages.length,s.villages.length);assert.equal(restored.villages[0].troops.spear,v.troops.spear);assert.throws(()=>E.validate({version:1,villages:[]}));
+s=world();v=E.current(s);v.resources.wood=0;assert.throws(()=>E.enqueueBuild(s,v,'lumber'),/insuficientes/);
+s=world();v=E.current(s);s.settings.ai=true;s.nextAI=s.last+1000;E.tick(s,s.last+7*86400000);assert.equal(s.missions.filter(m=>!Number.isFinite(m.end)).length,0);assert(s.villages.every(v=>Object.values(v.resources).every(Number.isFinite)));
+console.log('OK: produção, construções, cancelamento, tropas, requisitos, pesquisas, comércio, saque, conquista, reforço, espionagem, pausa, balanceamento, importação e simulação de 7 dias.');
