@@ -60,3 +60,12 @@ O primeiro testa a simulação, o segundo executa a renderização e principais 
 
 ## Limitações da v0.2
 Este é um jogo solo local: não há servidor, autenticação, multiplayer ou alianças entre pessoas. A IA é simples, o combate é determinístico; a aldeia usa sprites em quatro estágios e o terreno é um cenário fixo. Os tempos de partida são medidos pelo relógio local. A simulação calcula o progresso ao reabrir a página. Para preservar performance, a IA processa no máximo as últimas 24 horas de inatividade, enquanto a produção e as filas pendentes são processadas no intervalo completo. O mapa é o mundo de 19 × 15 células da v0.1, e o balanceamento ainda é inicial e pode ser ajustado no Admin. Na futura versão online, regras, relógio, permissões e dados deverão migrar para o servidor; localStorage e controle administrativo aberto não fornecem segurança online.
+
+## v0.3.1 — Enciclopédia do reino
+Em **Configurações → Informações do jogo**, consulte:
+- 18 edifícios, níveis atuais e máximos, requisitos, fases visuais e tabela de custos, tempos e efeitos de todos os níveis.
+- 12 unidades, funções, atributos, requisitos, consumo efetivo, custo unitário, tempo de recrutamento e comparativo.
+- 3 pesquisas, requisitos por nível, limite da Academia, custo, tempo e bônus acumulado.
+- Regras de economia, missões, combate, ranking, filas e parâmetros atuais do mundo.
+
+As tabelas usam as definições e velocidades ativas do motor da partida; ajustes do administrador aparecem no catálogo. O guia sinaliza custos que excedem o armazém máximo com as configurações atuais. Não altera os limites nem o balanceamento existente. As Configurações foram reorganizadas em abas (perfil e backup, administração ao vivo e informações), mantendo o mesmo progresso local.

@@ -14,6 +14,12 @@ assert.equal((content().match(/data-action="select-building"/g)||[]).length,18);
 assert.equal((content().match(/class="troop-summary /g)||[]).length,12);
 click({action:'select-building',key:'barracks'});assert(content().includes('Abrir quartel'));
 for(const [page,title] of [['build','Construções'],['military','Exército'],['research','Academia'],['market','Mercado'],['map','Mapa mundial'],['reports','Relatórios'],['ranking','Ranking'],['admin','Administração'],['settings','Configurações']]){click({page});assert(content().includes(title),page);}
+click({page:'settings'});click({action:'settings-tab',key:'world'});assert(content().includes('Configurações do mundo'));
+click({action:'settings-tab',key:'guide'});assert(content().includes('Informações do jogo'));assert(content().includes('Evolução por nível'));assert.equal((content().match(/data-action="guide-building"/g)||[]).length,18);assert(content().includes('Máx. 30'));
+click({action:'guide-building',key:'warehouse'});assert(content().includes('55.200 por recurso'));
+click({action:'guide-tab',key:'troops'});assert(content().includes('Comparativo de tropas'));click({action:'guide-troop',key:'commander'});assert(content().includes('Obrigatório para conquistar'));
+click({action:'guide-tab',key:'tech'});assert(content().includes('Limite global'));click({action:'guide-tech',key:'logistics'});assert(content().includes('+100%'));
+click({action:'guide-tab',key:'rules'});assert(content().includes('Configurações vigentes'));assert(content().includes('1.728 campos'));click({action:'settings-tab',key:'world'});assert(content().includes('Administração ao vivo'));
 click({page:'admin'});for(const [key,title] of [['world','Configurações do mundo'],['rules','Editar regras'],['missions','Todas as movimentações'],['logs','Histórico administrativo'],['backup','Progresso local'],['villages','Dados da aldeia']]){click({action:'admin-tab',key});assert(content().includes(title),key);}
 click({action:'fill-res'});let data=JSON.parse(mem['oldwars-world-v1']);assert.equal(data.villages[0].resources.wood,3000);
 click({action:'all-build',level:'10'});data=JSON.parse(mem['oldwars-world-v1']);assert.equal(data.villages[0].buildings.castle,10);
