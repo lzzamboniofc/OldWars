@@ -1,6 +1,15 @@
-# OldWars — Crônicas de Auren | v0.2 offline
+# OldWars — Crônicas de Auren | v0.3 offline
 
 Jogo de estratégia medieval original para navegador, em português, com JavaScript puro, HTML e CSS. Não exige instalação, servidor, banco de dados ou internet.
+
+## Novidades v0.3
+
+- **Admin > Mundo** e **Configurações**: produção por recurso, multiplicadores de armazém, consumo, ataque, defesa e saque; velocidade separada das pesquisas; tamanho das filas; frequência, treinamento, evolução e agressividade dos rivais.
+- Presets de velocidade, opção de recalcular os prazos em andamento, pausa, avanço temporal de 5 minutos a 24 horas, conclusão de filas e etapas de missões, ajustes em lote por propriedade e povoamento de até 200 aldeias por operação.
+- **Relatórios**: seleção individual, seleção dos exibidos, exclusão dos selecionados (inclusive em outros filtros) e exclusão de todos, com confirmação.
+- **Mapa**: 48 × 36 campos, geografia agrupada, quatro sprites de assentamentos conforme pontuação, coordenadas nas réguas e setores, modo político, grade e nomes opcionais, visão ampliada, minimapa de toda a região com janela visível, favoritos e anotações persistentes, busca por nome/casa e acesso direto ao Admin.
+- Os saves da v0.2 são migrados automaticamente, preservando as coordenadas e aldeias existentes. O território adicional inicialmente está vazio; use **Admin > Mundo > Povoar o mapa** para criar novos assentamentos. As ilustrações e a geografia do mapa mudam, mas as posições e as distâncias entre as aldeias anteriores não mudam.
+- Jogo solo, sem backend; administração local e sem autenticação remota.
 
 ## Visual v0.2
 
@@ -9,7 +18,7 @@ Jogo de estratégia medieval original para navegador, em português, com JavaScr
 - 12 ilustrações originais de tropas no recrutamento, guarnição e seleção de missões.
 - Mapa ilustrado com terrenos, castelos variáveis por nível, bandeiras por casa, zoom, arraste, filtros, minimapa, busca por coordenadas e linhas de movimentação.
 - Painel administrativo separado visualmente; mantém todas as funções.
-- O motor de simulação e a chave de salvamento local da v0.1 foram preservados. O jogo continua solo/offline, mesmo hospedado.
+- A chave de salvamento local da v0.1 foi preservada. O jogo continua solo/offline, mesmo hospedado.
 
 ## Como abrir
 

@@ -24,6 +24,6 @@ click({page:'admin'});click({action:'all-build',level:'10'});
 click({action:'add-troops',count:'100'});data=JSON.parse(mem['oldwars-world-v1']);assert.equal(data.villages[0].troops.spear,125);
 click({page:'build'});click({action:'build',key:'castle'}); // May exceed current stock; must remain operational regardless.
 assert(content().includes('Castelo'));
-click({page:'map'});assert.equal((content().match(/class="tile /g)||[]).length,285);click({action:'map-filter',key:'rivals'});assert(content().includes('filtered'));click({action:'map-zoom',delta:'8'});assert(content().includes('--cell:57px'));click({action:'center-target',id:'home'});assert(content().includes('Sua aldeia atual'));click({action:'select-target',id:'n2'});assert(content().includes('Ponte dos Corvos'));
+click({page:'map'});assert.equal((content().match(/class="tile /g)||[]).length,1728);click({action:'map-filter',key:'rivals'});assert(content().includes('filtered'));click({action:'map-zoom',delta:'8'});assert(content().includes('--cell:57px'));click({action:'center-target',id:'home'});assert(content().includes('Abrir minha aldeia'));click({action:'select-target',id:'n2'});assert(content().includes('Ponte dos Corvos'));
 click({action:'mission',id:'n2',type:'attack'});assert(doc.querySelector('#modal-content').innerHTML.includes('Confirmar ataque'));
 console.log('OK: renderização de todas as páginas, abas admin, recursos, níveis, tropas, mapa e modal de ataque.');

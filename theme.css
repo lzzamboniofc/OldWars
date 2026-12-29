@@ -287,3 +287,141 @@ body.admin-mode .admin-top{border-color:#b2b8a9}
 .village-scene .scene-plot .scene-progress{bottom:-7%}
 @media(min-width:1060px){.grid-3.build-grid,.grid-3.troop-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:520px){.military-roster{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.military-roster .stat{padding:7px 4px;gap:4px;flex-direction:column;text-align:center}.military-roster .stat .label{white-space:normal;font-size:9px}.military-roster .stat .value{font-size:17px}.military-roster .stat-icon{width:25px;height:25px;font-size:15px}}
+
+/* v0.3 — atlas estratégico, relatórios em lote e controles do mundo. */
+@media(min-width:1191px) and (max-width:1450px){
+ .masthead-inner{gap:12px;padding:10px 17px;min-height:72px}
+ .kingdom-nav .nav-item{padding:8px 7px;gap:4px;font-size:13px}
+ .kingdom-nav .nav-icon{width:17px;font-size:17px}
+ .brand .crest{width:37px;height:48px}.wordmark{font-size:26px}
+ .brand-sub{font-size:8px}
+}
+.strategic-layout{grid-template-columns:minmax(0,1fr) 310px;gap:12px}
+.strategic-map{min-width:0;overflow:hidden}
+.strategic-map .panel-head{align-items:center}
+.strategic-map .panel-head small{display:block;margin-top:3px}
+.map-tools{align-items:center;gap:7px;padding:9px 10px}
+.zoom-controls,.map-mode-select{display:flex;align-items:center;gap:4px}
+.zoom-controls>span{min-width:38px;text-align:center}
+.map-mode-select{gap:0;margin-left:auto}
+.map-mode-select .filter{border-radius:0;margin:0}
+.map-mode-select .filter:first-child{border-radius:3px 0 0 3px}
+.map-mode-select .filter:last-child{border-radius:0 3px 3px 0}
+.map-frame{display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:24px minmax(0,1fr);position:relative;background:#ad925e;border:1px solid #8b7048;overflow:hidden}
+.map-ruler-corner{display:grid;place-items:center;color:#ffe8af;font:bold 9px system-ui;background:#675230;border-right:1px solid #887449;border-bottom:1px solid #887449}
+.map-ruler{overflow:hidden;background:#d0b783;color:#604c2f;font:10px system-ui}
+.map-ruler-x>div{display:flex;width:max-content;height:24px}
+.map-ruler-x span{width:var(--cell);min-width:var(--cell);display:grid;place-items:center;border-right:1px solid #896c3930}
+.map-ruler-y>div{display:flex;flex-direction:column;height:max-content}
+.map-ruler-y span{height:var(--cell);min-height:var(--cell);display:grid;place-items:center;border-bottom:1px solid #896c3930}
+.map-viewport{height:min(70vh,730px);min-height:420px;border:0;border-radius:0;scrollbar-width:thin;background:#687e49}
+.map-board{width:calc(var(--cell) * var(--world-w));height:calc(var(--cell) * var(--world-h))}
+.map-grid{grid-template-columns:repeat(var(--world-w),var(--cell));grid-template-rows:repeat(var(--world-h),var(--cell))}
+.strategic-map .tile{border:0;box-shadow:none;outline:0;isolation:auto}
+.strategic-map .tile.grass{background-color:#758649}
+.strategic-map .tile.field{filter:saturate(.8)}
+.strategic-map .tile:not(.village-tile):hover{box-shadow:inset 0 0 0 1px #fff6ccaa;filter:brightness(1.08)}
+.strategic-map .tile.sector-left{border-left:1px dashed #e3d7a654}
+.strategic-map .tile.sector-top{border-top:1px dashed #e3d7a654}
+.strategic-map .show-grid .tile{box-shadow:inset 0 0 0 1px #18201246}
+.strategic-map .tile.village-tile{background-color:#6d8048;overflow:visible;z-index:2}
+.strategic-map .tile.village-tile.current{box-shadow:inset 0 0 0 2px #f8d37a,0 0 6px #d5ab52}
+.strategic-map .tile.village-tile.selected{outline:2px solid #ffe9a0;outline-offset:-2px;box-shadow:inset 0 0 0 2px #7d3625,0 0 6px #ffdf91;z-index:5}
+.strategic-map .tile.village-tile:hover{z-index:6;filter:none}
+.strategic-map .tile.village-tile .map-village-art{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center}
+.map-settlement{display:block;width:100%;height:100%;background:url('assets/map-settlements.webp') no-repeat;background-size:400% 100%;background-position:var(--sx) 0;filter:drop-shadow(0 2px 1px #202412aa)}
+.map-settlement .building-sprite{display:none}
+.strategic-map .map-settlement{width:121%;height:121%;position:absolute;left:-11%;top:-16%}
+.strategic-map .map-settlement.tier-0{width:95%;height:95%;left:2.5%;top:-2%}
+.strategic-map .map-settlement.tier-1{width:110%;height:110%;left:-5%;top:-10%}
+.strategic-map .map-settlement.tier-3{width:139%;height:139%;left:-19%;top:-28%}
+.strategic-map .map-flag{width:24%;height:26%;top:0;right:0}
+.strategic-map .tile.village-tile .village-maplevel{bottom:5px;right:0;opacity:.9}
+.map-village-label{display:none;position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:4;max-width:calc(var(--cell)*2.4);overflow:hidden;text-overflow:ellipsis;padding:1px 4px;background:#342e1de0;color:#fff6d6;border-radius:2px;border:1px solid #d3b87970;text-shadow:0 1px #181309;font:bold 10px Georgia,serif;pointer-events:none}
+.show-labels .map-village-label,.village-tile.selected .map-village-label,.village-tile:hover .map-village-label{display:block}
+.map-bookmark{position:absolute;left:0;top:-5px;z-index:3;color:#ffe493;font:15px Georgia,serif;text-shadow:0 1px 2px #312306}
+.strategic-map .tile.filtered .map-village-label,.strategic-map .tile.filtered .map-bookmark{opacity:.2}
+.strategic-map .terrain-coord{font:10px Georgia,serif;color:#f4e9b3;opacity:.8}
+.political .tile{background-image:none!important;background-color:#7c905b}
+.political .tile.forest{background-color:#557247}
+.political .tile.field{background-color:#ac9e65}
+.political .tile.hill{background-color:#96998b}
+.political .tile.water{background-color:#4a7d91}
+.political .tile.village-tile{background:color-mix(in srgb,var(--owner) 75%,#2d3626)!important}
+.political .tile .map-village-art{opacity:.65}
+.map-compass{position:absolute;bottom:12px;left:39px;z-index:10;display:flex;flex-direction:column;align-items:center;gap:2px;background:#322b1dd9;padding:6px;border:1px solid #a9874e;border-radius:4px;box-shadow:0 1px 5px #241b0b88}
+.map-compass>div{display:flex;gap:2px}
+.map-compass button{width:27px;height:27px;line-height:25px;text-align:center;padding:0;border:1px solid #b0975a;background:#e9d3a5;color:#5a4129;border-radius:3px;font-weight:bold;cursor:pointer}
+.map-compass button:hover{background:#f9eace}
+.map-tooltip{position:fixed;z-index:1000;pointer-events:none;min-width:185px;max-width:215px;padding:9px 11px;background:#f5e4ba;border:1px solid #9d713a;box-shadow:0 4px 14px #36261675;border-radius:3px;color:#5c422b;font:12px system-ui}
+.map-tooltip[hidden]{display:none}
+.map-tooltip strong,.map-tooltip span{display:block}.map-tooltip strong{font: bold 16px Georgia,serif;margin-bottom:4px}
+.map-tooltip span{margin-top:3px}
+.map-side{min-width:0}
+.map-side .panel-body{padding:11px}
+.map-minimap{position:relative;height:auto;aspect-ratio:4/3;background:#80935d;border:1px solid #7a7149;margin:0 0 8px;border-radius:2px;cursor:crosshair}
+.mini-land{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--world-w),1fr);grid-template-rows:repeat(var(--world-h),1fr);pointer-events:none}
+.mini-terrain.grass{background:#80985c}.mini-terrain.forest{background:#456d41}.mini-terrain.hill{background:#a6a397}.mini-terrain.field{background:#b4a362}.mini-terrain.water{background:#548da2}
+.mini-view{position:absolute;border:2px solid #fff1c1;outline:1px solid #57442a;background:#f1dda72b;pointer-events:none;z-index:2}
+.map-minimap .minidot{width:7px;height:7px;border-radius:1px;border:1px solid #403822;z-index:3;box-shadow:none;cursor:pointer}
+.map-minimap .minidot.selected{outline:2px solid #fff3bb;z-index:4}
+.map-directory{margin:9px 0 0}
+.map-directory .field{gap:4px}
+.map-directory .map-search{margin:0;display:flex;gap:4px}
+.map-directory .map-search input{width:0!important;min-width:0;flex:1;font-size:12px!important;height:32px}
+.map-directory .map-search .btn{flex:none}
+.map-filters{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 7px}
+.map-filters .filter{font-size:10px;padding:5px 7px}
+.map-directory-list{max-height:182px;overflow:auto;border:1px solid #c3a574;border-radius:3px}
+.map-list-item{display:flex;text-align:left;align-items:center;gap:7px;border:0;border-bottom:1px solid #c5ad82;width:100%;padding:7px;background:#f1dfbb;color:#604829;cursor:pointer;font-size:11px}
+.map-list-item:last-child{border-bottom:0}
+.map-list-item:hover,.map-list-item.active{background:#dfc18d}
+.map-list-item>i{width:8px;height:8px;background:var(--owner);border:1px solid #745537;flex:none}
+.map-list-item>span:nth-child(2){flex:1;min-width:0}.map-list-item strong,.map-list-item small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-list-item small{font:10px system-ui;color:#7d6446}
+.map-target-top{display:flex;gap:8px;align-items:center}
+.map-target-top .map-inspector-art{width:78px;height:75px;margin:0;flex:none}
+.map-target-top .target-title{min-width:0;flex:1}
+.map-target-top .target-title strong{display:block;font: bold 18px Georgia,serif;overflow-wrap:anywhere;color:#684428;margin-bottom:3px}
+.map-target-top .badge{margin-top:5px}
+.map-target-top .map-settlement{width:74px;height:74px}
+.map-note-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.map-note{padding:9px;background:#e7d0a3;border:1px solid #c2a571;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+.map-actions{grid-template-columns:1fr 1fr}
+.map-actions .btn{font-size:12px;padding:9px 5px}
+.map-full{grid-template-columns:minmax(0,1fr)}
+.map-full .map-viewport{height:min(78vh,900px)}
+.map-full .map-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.map-full .map-minimap{max-width:360px}
+.report-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px;background:#e4cb9d;border-bottom:1px solid #b9a073}
+.report-select-all{display:flex;align-items:center;gap:7px;font:bold 13px Georgia,serif}
+.report-check input,.report-select-all input{width:17px;height:17px;accent-color:#8a3627;cursor:pointer}
+.report-buttons{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.report-list{padding:8px 12px}
+.report-row{display:grid;grid-template-columns:27px minmax(0,1fr);gap:6px;align-items:start;border-bottom:1px solid #c7b38e}
+.report-row:last-child{border-bottom:0}
+.report-row .report-card{margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.report-row:has(.report-check input:checked){background:#e5c999}
+.report-check{display:flex;align-items:center;justify-content:center;padding:18px 3px}
+.report-row .report-card summary{padding:12px 5px}
+.report-row .report-card summary .report-meta{overflow:hidden;white-space:normal}
+.world-admin-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:13px;align-items:start}
+.world-settings-form{padding:17px}
+.world-setting-group{padding:13px 0 5px;border-top:1px solid var(--line)}
+.world-setting-group h3{margin-bottom:10px}
+.world-settings-form .admin-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.world-switches{display:grid;gap:7px}.world-switches .switch-row{padding:10px;border:1px solid var(--line);border-radius:4px}
+.world-switches .switch-row input{width:19px;height:19px;accent-color:#536d4f;cursor:pointer}
+.world-switches .switch-row span{flex:1}
+@media(max-width:1150px){.world-settings-form .admin-field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.strategic-layout{grid-template-columns:minmax(0,1fr) 280px}.map-full{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:850px){.strategic-layout,.world-admin-layout{grid-template-columns:minmax(0,1fr)}.map-full .map-side{display:flex;flex-direction:column}.map-full .map-side>.panel{width:100%}.map-viewport{height:460px;min-height:300px}.map-mode-select{margin-left:0}.report-buttons{margin-left:0}.map-frame{grid-template-columns:23px minmax(0,1fr)}.map-compass{left:32px}.map-side .map-minimap{max-width:380px}.world-settings-form{padding:13px}}
+@media(max-width:520px){.map-viewport{height:390px}.map-tools .btn{font-size:10px;padding:6px}.map-tools{gap:4px}.map-compass{padding:3px}.map-compass button{width:24px;height:24px;line-height:22px}.report-toolbar{padding:9px}.report-buttons{width:100%}.report-buttons .btn{flex:auto}.world-settings-form .admin-field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.world-settings-form .field label{font-size:11px}}
+.map-populate-shortcut .btn{width:100%}
+/* Make terrain regions feel continuous rather than a checkerboard. */
+.strategic-map .map-grid{background:#71854a}
+.strategic-map .tile.grass,.strategic-map .tile.village-tile{background-image:url('assets/terrain.webp');background-position:0 0;background-size:300% 200%}
+.strategic-map .tile:not(.village-tile).forest,.strategic-map .tile:not(.village-tile).hill,.strategic-map .tile:not(.village-tile).field{background-image:url('assets/terrain.webp');background-size:300% 200%}
+.strategic-map .tile.forest{background-position:50% 0}
+.strategic-map .tile.hill{background-position:100% 0}
+.strategic-map .tile.field{background-position:0 100%}
+.strategic-map .political .tile{background-image:none!important}
