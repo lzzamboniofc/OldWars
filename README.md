@@ -1,4 +1,4 @@
-# OldWars — Crônicas de Auren | v0.3 offline
+# OldWars — Crônicas de Auren | v0.7 offline
 
 Jogo de estratégia medieval original para navegador, em português, com JavaScript puro, HTML e CSS. Não exige instalação, servidor, banco de dados ou internet.
 
@@ -95,3 +95,14 @@ Cada casa avalia até quatro aldeias por ciclo, em rodízio, com teto inicial de
 O save continua na mesma chave local; os novos perfis e estatísticas são inicializados sem substituir aldeias ou reaplicar inteligência estratégica ao tempo anterior à migração. Filas e missões já existentes continuam conforme regras vigentes. A simulação processa até 24 h de ações automáticas offline; em cenários extremos, um limite de eventos prioriza a conclusão de ordens já pagas. Tribos e diplomacia permanecem para a futura v0.6.
 
 Teste adicional: \`node tests/ai-strategy.test.js\` (filas e custos, perfis, migração, pausa, conquista, limites, proteção, espionagem, guerras, reforços e 24 horas offline).
+
+## v0.7 — Mapa estratégico e domínio territorial
+
+- Três visualizações: **Terreno**, **Domínio** (ilustrações com fronteiras e áreas disputadas) e **Político** (cores de domínio em destaque). A visão mundial permite observar os 48 × 36 campos e 12 setores nomeados. A influência não equivale à posse de uma aldeia e não altera movimentos, produção ou combate.
+- Cada casa tem uma área calculada a partir da distância, dos pontos de edifícios e dos níveis de castelo. Campos de água não ocupados ficam fora da contagem, aldeias neutras são terras livres e o campo de uma aldeia de casa sempre pertence à sua casa no mapa. A influência de uma casa usa seu maior valor local.
+- Resumo de influência por casa, terras livres e zonas disputadas, estatísticas por setor, filtros por casa/ameaças/favoritos e ordenação por distância, nome ou pontos. Campos livres podem abrir diretamente a criação de aldeias pelo Admin.
+- Rotas de ofensivas, espionagem, reforços e retornos, com ícones que avançam junto com as missões, filtros e lista de movimentações. Histórico dos últimos 150 eventos territoriais gerados a partir desta versão (conquista, mudança administrativa e fundação/povoamento).
+- **Admin / Configurações → Mapa e território:** alternar influência, surgimento automático e povoamento progressivo; ajustar raio-base (6 campos), margem de disputa (18%) e raio de fronteira (5 campos). O castelo amplia o raio-base em até 3 campos. O povoamento progressivo só opera quando o surgimento automático está ativado; novos assentamentos priorizam posições afastadas dos existentes, dentro do raio de fronteira. Em **Admin → Mundo → Povoar o mapa**, também é possível escolher um setor específico.
+- Mantém a chave de salvamento, coordenadas, aldeias, especializações, filas, regras e demais dados anteriores. O histórico territorial não é reconstruído retroativamente. O mapa mantém o tamanho anterior; a expansão ocorre por ocupação e aumento da influência.
+
+Teste adicional: `node tests/territory.test.js`.

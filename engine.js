@@ -60,10 +60,16 @@ const AI_PERSONALITIES={
 const AI_DEFAULT_PROFILE={north:'expansionist',east:'aggressive'};
 const AI_FIELDS={aiMaxVillages:[1,1000,1],aiActionsPerHouse:[1,20,1],aiMaxMissions:[1,20,1],aiRadius:[1,100,1],aiGarrison:[0,90,1],aiConquestCooldown:[0,86400,1],aiPlayerCooldown:[0,86400,1]};
 const AI_FLAGS={aiExpansion:true,aiAttackPlayer:true,aiRivalWars:true,aiPlayerConquest:false,aiRivalConquest:true,aiProtectLast:true,aiSpying:true,aiReinforce:true,aiResearch:true};
-const RULE_DEFAULTS={...AI_FLAGS,barbarianGrowth:true,bonusGrowth:true,bonusEffects:true,autoSpawn:false,allowAttack:true,allowRaid:true,allowSpy:true,allowConquer:true,allowSupport:true,allowMarket:true,lootEnabled:true,siegeDamage:true,hospitalRecovery:true,hideoutProtection:true,troopUpkeep:true};
+const MAP_FLAGS={territoryInfluence:true,progressiveSpawn:true};
+const MAP_FIELDS={influenceRadius:[1,16,1],contestPercent:[0,60,1],frontierRadius:[1,16,1]};
+const RULE_DEFAULTS={...AI_FLAGS,...MAP_FLAGS,barbarianGrowth:true,bonusGrowth:true,bonusEffects:true,autoSpawn:false,allowAttack:true,allowRaid:true,allowSpy:true,allowConquer:true,allowSupport:true,allowMarket:true,lootEnabled:true,siegeDamage:true,hospitalRecovery:true,hideoutProtection:true,troopUpkeep:true};
 const RULE_FIELDS={neutralInterval:[60,86400,1],barbarianMaxPoints:[100,42000,1],bonusMaxPoints:[100,42000,1],bonusEffectPercent:[0,200],neutralSpawnCap:[1,1000,1],bonusSpawnChance:[0,100,1]};
 const POINTS={building:100,troop:3,tech:200};
-const KEYS=Object.keys(RES), WIDTH=48, HEIGHT=36, PLAYER='player';
+const KEYS=Object.keys(RES), WIDTH=48, HEIGHT=36, PLAYER='player',SECTOR_SIZE=12;
+const REGION_NAMES=['Bosques de Vargan','Marcas do Norte','Serra da Névoa','Lago de Arven','Vale do Carvalho','Campos de Ferro','Montes de Bruma','Caminho do Lobo','Terras do Sul','Planícies de Âmbar','Rochedos do Sol','Fronteira Oriental'];
+const REGIONS=Array.from({length:12},(_,i)=>({id:String.fromCharCode(65+i%4)+(1+Math.floor(i/4)),name:REGION_NAMES[i],x:i%4*SECTOR_SIZE,y:Math.floor(i/4)*SECTOR_SIZE}));
+function regionAt(x,y){return REGIONS[Math.floor(y/SECTOR_SIZE)*4+Math.floor(x/SECTOR_SIZE)];}
+
 const int=(x,min=0,max=1e9)=>Math.max(min,Math.min(max,Math.trunc(Number.isFinite(+x)?+x:min)));
 const dict=(obj,val=0)=>Object.fromEntries(Object.keys(obj).map(k=>[k,val]));
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
@@ -78,7 +84,7 @@ function applyRules(s){
     if(Array.isArray(r.cost)&&r.cost.length===5)defs[k].cost=r.cost.map(x=>int(x,0,100000000));
   }
 }
-const WORLD_DEFAULTS={world:'Terras de Auren',productionSpeed:5,buildSpeed:5,trainSpeed:5,researchSpeed:5,travelSpeed:10,ai:true,paused:false,aiAttacks:true,aiInterval:180,aiChance:28,aiTraining:5,aiMaxLevel:8,aiMaxVillages:8,aiActionsPerHouse:4,aiMaxMissions:3,aiRadius:18,aiGarrison:25,aiConquestCooldown:1800,aiPlayerCooldown:900,buildQueue:3,trainQueue:5,storageMultiplier:1,upkeepMultiplier:1,attackMultiplier:1,defenseMultiplier:1,lootMultiplier:1,woodMultiplier:1,stoneMultiplier:1,ironMultiplier:1,foodMultiplier:1,goldMultiplier:1,...RULE_DEFAULTS,neutralInterval:600,barbarianMaxPoints:3500,bonusMaxPoints:5500,bonusEffectPercent:30,neutralSpawnCap:60,bonusSpawnChance:20};
+const WORLD_DEFAULTS={world:'Terras de Auren',productionSpeed:5,buildSpeed:5,trainSpeed:5,researchSpeed:5,travelSpeed:10,ai:true,paused:false,aiAttacks:true,aiInterval:180,aiChance:28,aiTraining:5,aiMaxLevel:8,aiMaxVillages:8,aiActionsPerHouse:4,aiMaxMissions:3,aiRadius:18,aiGarrison:25,aiConquestCooldown:1800,aiPlayerCooldown:900,buildQueue:3,trainQueue:5,storageMultiplier:1,upkeepMultiplier:1,attackMultiplier:1,defenseMultiplier:1,lootMultiplier:1,woodMultiplier:1,stoneMultiplier:1,ironMultiplier:1,foodMultiplier:1,goldMultiplier:1,...RULE_DEFAULTS,neutralInterval:600,barbarianMaxPoints:3500,bonusMaxPoints:5500,bonusEffectPercent:30,neutralSpawnCap:60,bonusSpawnChance:20,influenceRadius:6,contestPercent:18,frontierRadius:5};
 const WORLD_FIELDS={
  productionSpeed:[.1,1000],buildSpeed:[.1,1000],trainSpeed:[.1,1000],researchSpeed:[.1,1000],travelSpeed:[.1,1000],
  aiInterval:[30,86400,1],aiChance:[0,100,1],aiTraining:[0,10000,1],aiMaxLevel:[1,30,1],buildQueue:[1,30,1],trainQueue:[1,30,1],
@@ -88,7 +94,7 @@ const WORLD_FIELDS={
 function normalizeSettings(raw={}){
  const s={...WORLD_DEFAULTS,...raw};s.world=String(s.world||WORLD_DEFAULTS.world).slice(0,50);
  if(raw.researchSpeed==null&&raw.buildSpeed!=null)s.researchSpeed=raw.buildSpeed;
- for(const [k,[min,max,whole]] of Object.entries({...WORLD_FIELDS,...RULE_FIELDS,...AI_FIELDS})){
+ for(const [k,[min,max,whole]] of Object.entries({...WORLD_FIELDS,...RULE_FIELDS,...AI_FIELDS,...MAP_FIELDS})){
   let n=Number(s[k]);if(s[k]==null||!Number.isFinite(n))n=WORLD_DEFAULTS[k];s[k]=Math.max(min,Math.min(max,whole?Math.trunc(n):n));
  }
  for(const k of ['ai','paused','aiAttacks',...Object.keys(RULE_DEFAULTS)])s[k]=!!s[k];
@@ -118,6 +124,7 @@ function advanceTime(s,ms){
  const amount=int(ms,1,86400000),base=s.last,paused=s.settings.paused,known=new Set(s.reports.map(r=>r.id));
  s.settings.paused=false;try{tick(s,base+amount);}finally{s.settings.paused=paused;}
  const offset=s.last-base;
+ for(const e of s.territoryHistory||[])e.at=Math.min(base,e.at);
  for(const v of s.villages)for(const qs of Object.values(v.queues))for(const q of qs){q.start-=offset;q.end-=offset;}
  for(const m of s.missions){m.start-=offset;m.end-=offset;}
  for(const r of s.reports)if(!known.has(r.id))r.at=base;
@@ -135,7 +142,7 @@ function village(id,name,x,y,owner=PLAYER,lv=1){
 function fresh(now=Date.now()){
  const vs=[village('home','Valedoferro',9,7),village('n1','Bosque Cinzento',7,6,'neutral',1),village('n2','Ponte dos Corvos',12,8,'neutral',1),village('n3','Vila de Pedra',4,10,'neutral',2),village('n4','Vales do Sul',14,12,'neutral',2),village('n5','Carvalhal',10,3,'neutral',1),village('a1','Forte Vargan',3,3,'north',3),village('a2','Vigia do Norte',5,5,'north',2),village('b1','Brumaforte',15,4,'east',3),village('b2','Campos de Arven',15,8,'east',2)];
  for(const v of vs.filter(v=>v.owner==='neutral')){v.troops.spear=Math.floor(v.troops.spear*.35);v.troops.sword=Math.floor(v.troops.sword*.25);v.troops.archer=0;v.buildings.wall=0;}
- const s={version:1,rules:{},profile:{name:'Lorde Lucas',house:'Casa Valedoferro'},settings:normalizeSettings(),villages:vs,selected:'home',missions:[],reports:[],logs:[],last:now,nextAI:now+180000,nextNeutral:now+600000,neutralRevision:0,specialSeeded:false};seedSpecialVillages(s);initializeAI(s);return s;
+ const s={version:1,rules:{},profile:{name:'Lorde Lucas',house:'Casa Valedoferro'},settings:normalizeSettings(),villages:vs,selected:'home',missions:[],reports:[],logs:[],last:now,nextAI:now+180000,nextNeutral:now+600000,neutralRevision:0,specialSeeded:false,territoryHistory:[]};seedSpecialVillages(s);initializeAI(s);return s;
 }
 const lookup=(s,id)=>s.villages.find(v=>v.id===id);
 const own=(s)=>s.villages.filter(v=>v.owner===PLAYER);
@@ -206,7 +213,7 @@ function resolveMission(s,m){let from=lookup(s,m.from),to=lookup(s,m.to);if(m.ph
  minus(m.troops,al);minus(to.troops,dl);if(setting(s,'hospitalRecovery')){recover(m.troops,al,m.hospital);recover(to.troops,dl,level(to,'hospital'));}
  let conquered=false;
  if(won){if(m.type!=='raid')to.buildings.wall=wallAfter;const lootCap=Math.floor(Object.keys(TROOPS).reduce((n,k)=>n+m.troops[k]*TROOPS[k].loot,0)*(1+m.tech.logistics*.1)*setting(s,'lootMultiplier'));let remaining=setting(s,'lootEnabled')?lootCap:0;if(m.type!=='conquer'||!m.troops.commander){for(let i=0;i<KEYS.length&&remaining>0;i++){const k=KEYS[i];const take=Math.max(0,Math.min(Math.floor(to.resources[k]-protectedResources(to,s)),Math.ceil(remaining/(KEYS.length-i))));to.resources[k]-=take;m.loot[k]=take;remaining-=take;}}
- if(m.type==='conquer'&&m.troops.commander>0){const prev=to.owner;to.owner=m.owner;if(to.kind==='barbarian')to.kind='normal';conquered=true;for(const k in m.troops)to.troops[k]+=m.troops[k];to.troops.commander=Math.max(0,to.troops.commander-1);m.troops=dict(TROOPS);to.queues={build:[],train:[],research:[]};if(s.selected===to.id&&prev===PLAYER)s.selected=own(s)[0]?.id||s.selected;if(RIVALS.includes(m.owner))aiEvent(s,m.owner,'conquest','Conquistou '+to.name+' de '+ownerName(s,prev)+'.',m.from,m.to,{victory:true});
+ if(m.type==='conquer'&&m.troops.commander>0){const prev=to.owner;changeOwner(s,to,m.owner,'conquest',m.from);if(to.kind==='barbarian')to.kind='normal';conquered=true;for(const k in m.troops)to.troops[k]+=m.troops[k];to.troops.commander=Math.max(0,to.troops.commander-1);m.troops=dict(TROOPS);to.queues={build:[],train:[],research:[]};if(s.selected===to.id&&prev===PLAYER)s.selected=own(s)[0]?.id||s.selected;if(RIVALS.includes(m.owner))aiEvent(s,m.owner,'conquest','Conquistou '+to.name+' de '+ownerName(s,prev)+'.',m.from,m.to,{victory:true});
  if(RIVALS.includes(prev))aiEvent(s,prev,'loss','Perdeu '+to.name+' para '+ownerName(s,m.owner)+'.',m.from,m.to);
  if(prev===PLAYER&&own(s).length===0){report(s,'Seu reino foi tomado','Você pode recuperar aldeias no painel administrativo.','system');}}}
  if(RIVALS.includes(m.owner)){
@@ -442,20 +449,87 @@ function terrain(x,y){
  if(Math.sin(x*.35-y*.29)+Math.cos(x*.28+y*.48)>1.02)return 'field';
  return 'grass';
 }
-function populate(s,n,owner='neutral',lv=1,special='auto'){
+// Territory is an informational projection, not ownership or a combat modifier.
+const TERRITORY_OWNERS=['player',...RIVALS];
+function influenceOf(v,s){
+ const radius=setting(s,'influenceRadius')+Math.min(3,Math.floor(level(v,'castle')/10));
+ const strength=1+Math.log2(1+buildingPoints(v)/1000)*.35;
+ return {radius,strength};
+}
+function territoryMap(s){
+ const cells=Array.from({length:WIDTH*HEIGHT},(_,i)=>{const x=i%WIDTH,y=Math.floor(i/WIDTH);return {x,y,terrain:terrain(x,y),owner:'free',rivals:[],scores:{}};});
+ const occupied=new Map(s.villages.map(v=>[v.y*WIDTH+v.x,v]));
+ const influence=setting(s,'territoryInfluence');
+ if(influence)for(const v of s.villages){
+  if(!TERRITORY_OWNERS.includes(v.owner))continue;
+  const {radius,strength}=influenceOf(v,s);
+  for(let y=Math.max(0,v.y-radius);y<=Math.min(HEIGHT-1,v.y+radius);y++)for(let x=Math.max(0,v.x-radius);x<=Math.min(WIDTH-1,v.x+radius);x++){
+   const d=Math.hypot(x-v.x,y-v.y);if(d>radius)continue;
+   const c=cells[y*WIDTH+x];if(c.terrain==='water'&&!occupied.has(y*WIDTH+x))continue;
+   const score=strength*(1-d/(radius+1));c.scores[v.owner]=Math.max(c.scores[v.owner]||0,score);
+  }
+ }
+ const summary={player:0,north:0,east:0,free:0,contested:0,water:0};
+ const regions=REGIONS.map(r=>({...r,...summary,villages:0,bonus:0,owners:{player:0,north:0,east:0,neutral:0}}));
+ for(let i=0;i<cells.length;i++){
+  const c=cells[i],v=occupied.get(i),ranking=Object.entries(c.scores).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  if(v)c.owner=v.owner==='neutral'?'free':v.owner;
+  else if(c.terrain==='water')c.owner='water';
+  else if(ranking.length){
+   const contested=ranking.length>1&&(ranking[0][1]-ranking[1][1])/ranking[0][1]<=setting(s,'contestPercent')/100;
+   c.owner=contested?'contested':ranking[0][0];c.rivals=contested?ranking.filter(a=>(ranking[0][1]-a[1])/ranking[0][1]<=setting(s,'contestPercent')/100).map(a=>a[0]):[];
+  }
+  if(v)c.village=v.id;
+  c.sector=regionAt(c.x,c.y).id;
+  summary[c.owner]++;
+  const r=regions[Math.floor(c.y/SECTOR_SIZE)*4+Math.floor(c.x/SECTOR_SIZE)];r[c.owner]++;if(v){r.villages++;r.owners[v.owner]++;if(v.kind==='bonus')r.bonus++;}
+ }
+ for(const c of cells){
+  const edges=[];
+  if(TERRITORY_OWNERS.includes(c.owner)||c.owner==='contested'){
+   for(const [side,dx,dy] of [['n',0,-1],['e',1,0],['s',0,1],['w',-1,0]]){const nx=c.x+dx,ny=c.y+dy;if(nx<0||nx>=WIDTH||ny<0||ny>=HEIGHT||cells[ny*WIDTH+nx].owner!==c.owner)edges.push(side);}
+  }
+  c.edges=edges;
+ }
+ return {cells,summary,regions,land:cells.length-summary.water};
+}
+function territoryEvent(s,v,previous,kind='conquest',source=''){
+ if(!s.territoryHistory)s.territoryHistory=[];
+ s.territoryHistory.unshift({id:uid(),at:s.last,village:v.id,name:v.name,x:v.x,y:v.y,previous,owner:v.owner,kind,source});
+ s.territoryHistory=s.territoryHistory.slice(0,150);
+}
+function changeOwner(s,v,owner,kind='admin',source=''){
+ if(!v||!Object.hasOwn(OWNERS,owner))throw Error('Proprietário inválido.');
+ const previous=v.owner;if(previous===owner)return false;
+ v.owner=owner;if(v.kind==='barbarian'&&owner!=='neutral')v.kind='normal';else if(v.kind!=='bonus'&&owner==='neutral')v.kind='barbarian';
+ territoryEvent(s,v,previous,kind,source);return true;
+}
+function missionPosition(s,m){
+ const origin=lookup(s,m.phase==='return'?m.to:m.from);
+ // If the origin village was captured, returning troops seek another village of their house.
+ const original=lookup(s,m.from),fallback=m.phase==='return'&&original?.owner!==m.owner?s.villages.find(v=>v.owner===m.owner):null;
+ const destination=m.phase==='return'?(fallback||original):lookup(s,m.to);
+ if(!origin||!destination)return null;
+ const fraction=Math.max(0,Math.min(1,(s.last-m.start)/Math.max(1,m.end-m.start)));
+ return {origin,destination,fraction,x:origin.x+(destination.x-origin.x)*fraction,y:origin.y+(destination.y-origin.y)*fraction};
+}
+function populate(s,n,owner='neutral',lv=1,special='auto',options={}){
  if(!Object.hasOwn(OWNERS,owner))throw Error('Proprietário inválido.');
  n=int(n,1,200);lv=int(lv,1,10);
- const used=new Set(s.villages.map(v=>v.x+','+v.y)),spots=[];
- for(let y=0;y<HEIGHT;y++)for(let x=0;x<WIDTH;x++)if(terrain(x,y)!=='water'&&!used.has(x+','+y))spots.push({x,y});
+ const used=new Set(s.villages.map(v=>v.x+','+v.y)),spots=[],sector=REGIONS.find(r=>r.id===options.region);
+ for(let y=0;y<HEIGHT;y++)for(let x=0;x<WIDTH;x++)if(terrain(x,y)!=='water'&&!used.has(x+','+y)&&(!sector||regionAt(x,y).id===sector.id)){
+  if(options.progressive&&s.villages.length){const d=Math.min(...s.villages.map(v=>Math.hypot(v.x-x,v.y-y)));if(d>setting(s,'frontierRadius'))continue;spots.push({x,y,d});}else spots.push({x,y});
+ }
  if(spots.length<n)throw Error('Não há campos livres suficientes.');
  // Spread across the map; choose without replacement.
  for(let i=spots.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[spots[i],spots[j]]=[spots[j],spots[i]];}
+ if(options.progressive)spots.sort((a,b)=>(b.d||0)-(a.d||0)); // first shuffled, then prefer the frontier.
  const names=['Vale','Refúgio','Ponte','Colina','Forte','Porto','Vigia','Bosque','Campo','Rochedo','Solar','Passagem'];
  const endings=['de Âmbar','do Carvalho','do Lobo','de Cinza','das Pedras','do Alvorecer','da Serra','do Vento','de Ferro','do Rio','da Névoa','do Pinheiro'];
  const created=[];for(const {x,y} of spots.slice(0,n)){
   const v=village(uid(),names[(x+y)%names.length]+' '+endings[(x*3+y*7)%endings.length]+' '+x+':'+y,x,y,owner,lv);
   setVillageKind(v,special);if(v.kind==='bonus')v.name=BONUSES[v.bonus].name+' '+x+':'+y;else if(v.kind==='barbarian')v.name='Aldeia bárbara '+x+':'+y;if(owner==='neutral'){v.troops.spear=Math.floor(v.troops.spear*.35);v.troops.sword=Math.floor(v.troops.sword*.25);v.troops.archer=0;v.buildings.wall=0;}
-  for(const k of KEYS)v.resources[k]=Math.min(capacity(v,s),v.resources[k]);s.villages.push(v);created.push(v);
+  for(const k of KEYS)v.resources[k]=Math.min(capacity(v,s),v.resources[k]);s.villages.push(v);created.push(v);territoryEvent(s,v,null,options.progressive||options.automatic?'spawn':'founding');
  }
  return created;
 }
@@ -495,7 +569,7 @@ function neutralTurn(s){
   if(candidates.length){v.buildings[candidates[0]]++;changed=true;}
  }
  if(setting(s,'autoSpawn')&&s.villages.filter(v=>v.owner==='neutral').length<setting(s,'neutralSpawnCap')){
-  try{const special=Math.random()*100<setting(s,'bonusSpawnChance')?'random':'auto';populate(s,1,'neutral',1,special);changed=true;}catch{}
+  try{const special=Math.random()*100<setting(s,'bonusSpawnChance')?'random':'auto';populate(s,1,'neutral',1,special,{automatic:true,progressive:setting(s,'progressiveSpawn')});changed=true;}catch{}
  }
  if(changed)s.neutralRevision=(s.neutralRevision||0)+1;
 }
@@ -518,7 +592,8 @@ function validate(raw){
  for(const m of s.missions){if(typeof m.id!=='string'||!ids.has(m.from)||!ids.has(m.to)||!Object.hasOwn(OWNERS,m.owner)||!['raid','attack','conquer','spy','support'].includes(m.type)||!['out','return'].includes(m.phase)||!validTime(m.start)||!validTime(m.end)||m.end<m.start||!validTime(m.travel)||!m.troops||!m.loot||!m.tech)throw Error('Missão inválida.');for(const k in TROOPS)m.troops[k]=int(m.troops[k],0,100000000);for(const k in RES)m.loot[k]=int(m.loot[k]);for(const k in TECH)m.tech[k]=int(m.tech[k],0,10);m.smith=int(m.smith,0,20);m.hospital=int(m.hospital,0,20);}
  s.reports=s.reports.filter(r=>r&&typeof r.title==='string'&&typeof r.text==='string').slice(0,120);s.logs=s.logs.filter(r=>r&&typeof r.text==='string').slice(0,200);
  if(!s.rules||typeof s.rules!=='object')s.rules={};
+ s.territoryHistory=Array.isArray(s.territoryHistory)?s.territoryHistory.filter(e=>e&&typeof e.village==='string'&&Number.isInteger(e.x)&&e.x>=0&&e.x<WIDTH&&Number.isInteger(e.y)&&e.y>=0&&e.y<HEIGHT&&Object.hasOwn(OWNERS,e.owner)&&(e.previous===null||Object.hasOwn(OWNERS,e.previous))&&['conquest','admin','founding','spawn'].includes(e.kind)&&Number.isFinite(e.at)).slice(0,150).map(e=>({id:String(e.id||uid()),at:Math.min(s.last,Math.max(0,e.at)),village:e.village,name:String(e.name||'Aldeia').slice(0,50),x:e.x,y:e.y,previous:e.previous,owner:e.owner,kind:e.kind,source:String(e.source||'')})):[];
  seedSpecialVillages(s);initializeAI(s,true);return s;
 }
-root.OW={RIVALS,AI_PERSONALITIES,AI_FIELDS,AI_FLAGS,updateAIProfile,aiTurn,aiDefense,aiAttack,WORLD_DEFAULTS,WORLD_FIELDS,RULE_DEFAULTS,RULE_FIELDS,BONUSES,POINTS,BASE_INCOME,PRODUCERS,warehouseBase,bonusMultiplier,buildingProduction,grossProduction,protectedResources,missionAllowed,buildingPoints,setVillageKind,neutralTurn,seedSpecialVillages,normalizeSettings,updateSettings,rescaleQueues,advanceTime,populate,deleteReports,applyRules,RES,BUILD,TROOPS,TECH,TECH_MAX,OWNERS,KEYS,WIDTH,HEIGHT,PLAYER,int,dict,sum,clone,uid,village,fresh,lookup,own,current,ownerName,level,capacity,upkeep,production,canPay,pay,reqMet,reqText,buildingCost,trainingCost,researchCost,researchLimit,buildingTime,trainingTime,researchTime,points,log,report,enqueueBuild,enqueueTrain,enqueueResearch,cancel,complete,distance,travelTime,send,tick,trade,terrain,validate};
+root.OW={MAP_FLAGS,MAP_FIELDS,REGIONS,SECTOR_SIZE,regionAt,territoryMap,influenceOf,territoryEvent,changeOwner,missionPosition,RIVALS,AI_PERSONALITIES,AI_FIELDS,AI_FLAGS,updateAIProfile,aiTurn,aiDefense,aiAttack,WORLD_DEFAULTS,WORLD_FIELDS,RULE_DEFAULTS,RULE_FIELDS,BONUSES,POINTS,BASE_INCOME,PRODUCERS,warehouseBase,bonusMultiplier,buildingProduction,grossProduction,protectedResources,missionAllowed,buildingPoints,setVillageKind,neutralTurn,seedSpecialVillages,normalizeSettings,updateSettings,rescaleQueues,advanceTime,populate,deleteReports,applyRules,RES,BUILD,TROOPS,TECH,TECH_MAX,OWNERS,KEYS,WIDTH,HEIGHT,PLAYER,int,dict,sum,clone,uid,village,fresh,lookup,own,current,ownerName,level,capacity,upkeep,production,canPay,pay,reqMet,reqText,buildingCost,trainingCost,researchCost,researchLimit,buildingTime,trainingTime,researchTime,points,log,report,enqueueBuild,enqueueTrain,enqueueResearch,cancel,complete,distance,travelTime,send,tick,trade,terrain,validate};
 })(typeof window!=='undefined'?window:globalThis);
