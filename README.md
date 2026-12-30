@@ -1,4 +1,4 @@
-# OldWars — Crônicas de Auren | v0.9 offline
+# OldWars — Crônicas de Auren | v1.0 offline
 
 Jogo de estratégia medieval original para navegador, em português, com JavaScript puro, HTML e CSS. Não exige instalação, servidor, banco de dados ou internet.
 
@@ -131,3 +131,17 @@ Testes adicionais: `node tests/combat.test.js` (especializações, formações, 
 - Migração transparente de saves anteriores; mantém a chave de armazenamento, dados das aldeias e regras existentes. Sem tribos ou diplomacia nesta versão.
 
 Verificação: `node tests/management.test.js` (logística, migração, grupos, ordens, automação e pausa); `node tests/ui-smoke.test.js` (interfaces e fluxos integrados).
+
+## v1.0 — Tribos e diplomacia (etapa v0.6)
+
+- Nova aba **Tribos**: relações entre a casa do jogador, Casa de Vargan e Ordem de Brumaforte; painel de afinidade de −100 a +100, matriz de relações, propostas pendentes e crônicas.
+- **Tribos**: funde com nome, sigla, cor e lema; convide casas existentes, expulse membros, transfira liderança, saia ou dissolva. Um membro só pode pertencer a uma tribo. Uma tribo reúne casas, não altera a propriedade das aldeias. Ao sair, a liderança é transferida para outro membro se preciso, e uma trégua protege os antigos membros. Ranking soma aldeias, pontos e tropas presentes dos integrantes.
+- **Relações mútuas**: sem tratado é a condição inicial, preservando as ofensivas das versões anteriores; guerra pode ser declarada unilateralmente. Pactos de não agressão, alianças e tréguas bloqueiam ataque, saque, conquista e espionagem. Casas da mesma tribo são aliadas. Ao encerrar pacto/aliança, uma trégua de 6 horas (configurável) entra em vigor. Trégua expira para sem tratado. Há regra opcional para exigir guerra declarada entre casas; não se aplica a aldeias bárbaras/de bônus neutras.
+- **Missões** validam diplomacia na partida e na chegada. Se a relação na chegada não permitir a missão, as tropas voltam sem atacar ou se transferir. Reforços para outra casa aliada são uma transferência permanente para o destinatário, não guarnições emprestadas. A IA pode socorrer aliados usando sua lógica existente de reforço e evita alvos protegidos por acordos.
+- **Negociação**: por padrão, Embaixada nível 1 em qualquer aldeia da casa é necessária para fundar tribo, apresentar propostas (exceto trégua) e oferecer ouro. A IA responde a propostas após 120 segundos de simulação. Avaliação determinística considera afinidade, força relativa, personalidade, agressividade e tipo de acordo; limite mínimo configurável. Presentes transferem ouro real para um armazém rival com espaço; por padrão, 100 ouro por ponto de afinidade, até +20 por presente. Ofensivas e espionagem reduzem afinidade, tratados aceitos melhoram.
+- **Iniciativa diplomática da IA** é opcional e desativada inicialmente. Quando ativa junto à IA, rivais podem iniciar propostas entre si e para o jogador, incluindo convites se liderarem tribos. Ofertas recebidas pelo jogador requerem resposta manual e expiram (12 horas padrão); as demais são avaliadas pela IA. Sem novos jogadores reais ou novas casas independentes.
+- **Admin / Configurações > Diplomacia** permite ativar/desativar cada mecânica, mudar nível mínimo, prazos, frequência da IA, intervalo de propostas, aceitação e custo de afinidade. Pode forçar tratados, editar afinidade, fundar/editar/dissolver tribos, associar/remover casas, trocar lideranças e decidir propostas. Para forçar guerra entre membros da mesma tribo, remova a associação primeiro. Parâmetros de novos prazos afetam novos acordos/propostas; pausa suspende os prazos ativos e desligar diplomacia suspende suas proteções e seus prazos, preservando dados.
+- **Mapa diplomático** usa cores de relação e filtros de aliadas, tratados e guerra, sem alterar o território físico. Relatórios têm filtro Diplomacia e o guia explica Embaixada, pactos e as regras vigentes.
+- Compatível com os saves anteriores, mantendo a chave local. A etapa planejada para v0.6 foi implementada após v0.9 e a versão de distribuição foi numerada v1.0.
+
+Verificação: `node tests/diplomacy.test.js` e `node tests/ui-smoke.test.js`, além dos testes das versões anteriores.

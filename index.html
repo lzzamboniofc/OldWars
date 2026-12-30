@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#4b2c1d">
 <title>OldWars — Crônicas de Auren</title>
-<link rel="stylesheet" href="style.css?v=09">
-<link rel="stylesheet" href="theme.css?v=09">
+<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="theme.css?v=10">
 </head>
 <body>
 <div id="app">
@@ -26,6 +26,7 @@
         <button data-page="research" class="nav-item"><span class="nav-icon">✦</span>Academia</button>
         <button data-page="market" class="nav-item"><span class="nav-icon">⚖</span>Mercado</button>
         <button data-page="reports" class="nav-item"><span class="nav-icon">▤</span>Relatórios<span id="nav-reports" class="nav-badge"></span></button>
+        <button data-page="diplomacy" class="nav-item"><span class="nav-icon">⚖</span>Tribos<span id="nav-diplomacy" class="nav-badge"></span></button>
         <button data-page="ranking" class="nav-item"><span class="nav-icon">♛</span>Ranking</button>
       </nav>
       <div class="account-control">
@@ -45,12 +46,12 @@
   </header>
   <div class="workspace">
     <main id="main" tabindex="-1"></main>
-    <footer><span>OldWars · v0.9</span><span id="save-status">Progresso salvo localmente</span><span>Modo solo · Simulação local</span></footer>
+    <footer><span>OldWars · v1.0</span><span id="save-status">Progresso salvo localmente</span><span>Modo solo · Simulação local</span></footer>
   </div>
 </div>
 <div id="toast-area" role="status" aria-live="polite"></div>
 <dialog id="modal"><div id="modal-content"></div></dialog>
 <input type="file" id="import-file" accept=".json,application/json" hidden>
 <noscript>Ative o JavaScript no navegador para jogar OldWars.</noscript>
-<script src="engine.js?v=09"></script><script src="app.js?v=09"></script>
+<script src="engine.js?v=10"></script><script src="app.js?v=10"></script>
 </body></html>

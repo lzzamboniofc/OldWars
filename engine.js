@@ -19,7 +19,7 @@ const BUILD={
  wall:{name:'Muralha',icon:'▥',description:'Cada nível oferece um bônus de 12% à defesa.',cost:[100,180,60,25,0],time:55,max:20,req:{castle:1}},
  market:{name:'Mercado',icon:'⚖',description:'Troca recursos com comerciantes neutros.',cost:[150,100,80,50,10],time:70,max:20,req:{castle:2}},
  tower:{name:'Torre de vigia',icon:'♜',description:'Reforça a defesa e dificulta espionagem inimiga; reduz perdas dos seus batedores.',cost:[90,160,70,35,0],time:70,max:20,req:{castle:2}},
- embassy:{name:'Embaixada',icon:'⚑',description:'Contribui para a pontuação da aldeia. A diplomacia e as alianças serão implementadas futuramente.',cost:[125,100,65,60,15],time:80,max:20,req:{castle:2}},
+ embassy:{name:'Embaixada',icon:'⚑',description:'Permite fundar tribos, enviar propostas diplomáticas e oferecer presentes, conforme as regras do mundo.',cost:[125,100,65,60,15],time:80,max:20,req:{castle:2}},
  hospital:{name:'Hospital',icon:'✚',description:'Recupera 3,5% das baixas por nível, até o máximo de 35%, quando a regra está ativa.',cost:[150,120,70,100,10],time:90,max:20,req:{castle:3}},
  treasury:{name:'Tesouraria',icon:'◈',description:'Aumenta a produção de ouro.',cost:[100,180,90,40,20],time:85,max:20,req:{castle:2}},
  hideout:{name:'Esconderijo',icon:'▣',description:'Protege 200 unidades de cada recurso por nível contra saques, quando a regra está ativa.',cost:[80,120,40,30,0],time:50,max:20,req:{castle:1}}
@@ -66,7 +66,9 @@ const COMBAT_FLAGS={combatSpecialization:true,battleTactics:true,battleLuck:fals
 const COMBAT_FIELDS={specializationPercent:[0,200,1],luckPercent:[0,50,1],loyaltyDamage:[1,100,1],loyaltyRecovery:[0,100],siegeMaxLevels:[1,20,1]};
 const MANAGEMENT_FLAGS={resourceTransfers:true,transferMarketRequired:true,managementAutomation:false};
 const MANAGEMENT_FIELDS={merchantCapacity:[1,1000000,1],merchantsPerLevel:[1,100,1],merchantSpeed:[1,1000],managementInterval:[30,86400,1],managementMaxVillages:[1,100,1],managementTrainBatch:[1,100000,1]};
-const RULE_DEFAULTS={...AI_FLAGS,...MAP_FLAGS,...COMBAT_FLAGS,...MANAGEMENT_FLAGS,barbarianGrowth:true,bonusGrowth:true,bonusEffects:true,autoSpawn:false,allowAttack:true,allowRaid:true,allowSpy:true,allowConquer:true,allowSupport:true,allowMarket:true,lootEnabled:true,siegeDamage:true,hospitalRecovery:true,hideoutProtection:true,troopUpkeep:true};
+const DIPLO_FLAGS={diplomacyEnabled:true,tribesEnabled:true,diplomacyAI:false,diplomacyEmbassyRequired:true,alliedSupport:true,diplomacyWarRequired:false};
+const DIPLO_FIELDS={diplomacyEmbassyLevel:[1,20,1],diplomacyResponseSeconds:[10,86400,1],diplomacyCooldown:[0,86400,1],diplomacyTruceHours:[1,168,1],diplomacyOfferHours:[1,168,1],diplomacyInterval:[60,86400,1],diplomacyAcceptance:[-100,100,1],diplomacyGiftRate:[1,100000,1]};
+const RULE_DEFAULTS={...DIPLO_FLAGS,...AI_FLAGS,...MAP_FLAGS,...COMBAT_FLAGS,...MANAGEMENT_FLAGS,barbarianGrowth:true,bonusGrowth:true,bonusEffects:true,autoSpawn:false,allowAttack:true,allowRaid:true,allowSpy:true,allowConquer:true,allowSupport:true,allowMarket:true,lootEnabled:true,siegeDamage:true,hospitalRecovery:true,hideoutProtection:true,troopUpkeep:true};
 const RULE_FIELDS={neutralInterval:[60,86400,1],barbarianMaxPoints:[100,42000,1],bonusMaxPoints:[100,42000,1],bonusEffectPercent:[0,200],neutralSpawnCap:[1,1000,1],bonusSpawnChance:[0,100,1]};
 const POINTS={building:100,troop:3,tech:200};
 const KEYS=Object.keys(RES), WIDTH=48, HEIGHT=36, PLAYER='player',SECTOR_SIZE=12;
@@ -88,7 +90,7 @@ function applyRules(s){
     if(Array.isArray(r.cost)&&r.cost.length===5)defs[k].cost=r.cost.map(x=>int(x,0,100000000));
   }
 }
-const WORLD_DEFAULTS={world:'Terras de Auren',productionSpeed:5,buildSpeed:5,trainSpeed:5,researchSpeed:5,travelSpeed:10,ai:true,paused:false,aiAttacks:true,aiInterval:180,aiChance:28,aiTraining:5,aiMaxLevel:8,aiMaxVillages:8,aiActionsPerHouse:4,aiMaxMissions:3,aiRadius:18,aiGarrison:25,aiConquestCooldown:1800,aiPlayerCooldown:900,buildQueue:3,trainQueue:5,storageMultiplier:1,upkeepMultiplier:1,attackMultiplier:1,defenseMultiplier:1,lootMultiplier:1,woodMultiplier:1,stoneMultiplier:1,ironMultiplier:1,foodMultiplier:1,goldMultiplier:1,...RULE_DEFAULTS,neutralInterval:600,barbarianMaxPoints:3500,bonusMaxPoints:5500,bonusEffectPercent:30,neutralSpawnCap:60,bonusSpawnChance:20,influenceRadius:6,contestPercent:18,frontierRadius:5,specializationPercent:100,luckPercent:10,loyaltyDamage:35,loyaltyRecovery:2,siegeMaxLevels:5,merchantCapacity:1000,merchantsPerLevel:2,merchantSpeed:20,managementInterval:120,managementMaxVillages:20,managementTrainBatch:100};
+const WORLD_DEFAULTS={world:'Terras de Auren',productionSpeed:5,buildSpeed:5,trainSpeed:5,researchSpeed:5,travelSpeed:10,ai:true,paused:false,aiAttacks:true,aiInterval:180,aiChance:28,aiTraining:5,aiMaxLevel:8,aiMaxVillages:8,aiActionsPerHouse:4,aiMaxMissions:3,aiRadius:18,aiGarrison:25,aiConquestCooldown:1800,aiPlayerCooldown:900,buildQueue:3,trainQueue:5,storageMultiplier:1,upkeepMultiplier:1,attackMultiplier:1,defenseMultiplier:1,lootMultiplier:1,woodMultiplier:1,stoneMultiplier:1,ironMultiplier:1,foodMultiplier:1,goldMultiplier:1,...RULE_DEFAULTS,neutralInterval:600,barbarianMaxPoints:3500,bonusMaxPoints:5500,bonusEffectPercent:30,neutralSpawnCap:60,bonusSpawnChance:20,influenceRadius:6,contestPercent:18,frontierRadius:5,specializationPercent:100,luckPercent:10,loyaltyDamage:35,loyaltyRecovery:2,siegeMaxLevels:5,merchantCapacity:1000,merchantsPerLevel:2,merchantSpeed:20,managementInterval:120,managementMaxVillages:20,managementTrainBatch:100,diplomacyEmbassyLevel:1,diplomacyResponseSeconds:120,diplomacyCooldown:300,diplomacyTruceHours:6,diplomacyOfferHours:12,diplomacyInterval:900,diplomacyAcceptance:15,diplomacyGiftRate:100};
 const WORLD_FIELDS={
  productionSpeed:[.1,1000],buildSpeed:[.1,1000],trainSpeed:[.1,1000],researchSpeed:[.1,1000],travelSpeed:[.1,1000],
  aiInterval:[30,86400,1],aiChance:[0,100,1],aiTraining:[0,10000,1],aiMaxLevel:[1,30,1],buildQueue:[1,30,1],trainQueue:[1,30,1],
@@ -98,7 +100,7 @@ const WORLD_FIELDS={
 function normalizeSettings(raw={}){
  const s={...WORLD_DEFAULTS,...raw};s.world=String(s.world||WORLD_DEFAULTS.world).slice(0,50);
  if(raw.researchSpeed==null&&raw.buildSpeed!=null)s.researchSpeed=raw.buildSpeed;
- for(const [k,[min,max,whole]] of Object.entries({...WORLD_FIELDS,...RULE_FIELDS,...AI_FIELDS,...MAP_FIELDS,...COMBAT_FIELDS,...MANAGEMENT_FIELDS})){
+ for(const [k,[min,max,whole]] of Object.entries({...WORLD_FIELDS,...RULE_FIELDS,...AI_FIELDS,...MAP_FIELDS,...COMBAT_FIELDS,...MANAGEMENT_FIELDS,...DIPLO_FIELDS})){
   let n=Number(s[k]);if(s[k]==null||!Number.isFinite(n))n=WORLD_DEFAULTS[k];s[k]=Math.max(min,Math.min(max,whole?Math.trunc(n):n));
  }
  for(const k of ['ai','paused','aiAttacks',...Object.keys(RULE_DEFAULTS)])s[k]=!!s[k];
@@ -121,6 +123,7 @@ function updateSettings(s,overrides,retime=false){
  if(retime)rescaleQueues(s,previous);
  if(previous.aiInterval!==s.settings.aiInterval||previous.ai!==s.settings.ai)s.nextAI=s.last+s.settings.aiInterval*1000;
  if(previous.neutralInterval!==s.settings.neutralInterval||['barbarianGrowth','bonusGrowth','autoSpawn'].some(k=>previous[k]!==s.settings[k]))s.nextNeutral=s.last+s.settings.neutralInterval*1000;
+ if(s.diplomacy&&(previous.diplomacyInterval!==s.settings.diplomacyInterval||previous.diplomacyAI!==s.settings.diplomacyAI))s.diplomacy.next=s.last+s.settings.diplomacyInterval*1000;
  if(s.management&&(previous.managementInterval!==s.settings.managementInterval||previous.managementAutomation!==s.settings.managementAutomation))s.management.next=s.last+s.settings.managementInterval*1000;
  for(const v of s.villages)for(const k of KEYS)v.resources[k]=Math.min(capacity(v,s),Math.max(0,v.resources[k]));
  return s.settings;
@@ -132,6 +135,7 @@ function advanceTime(s,ms){
  for(const e of s.territoryHistory||[])e.at=Math.min(base,e.at);
  for(const v of s.villages)for(const qs of Object.values(v.queues))for(const q of qs){q.start-=offset;q.end-=offset;}
  for(const m of [...s.missions,...(s.convoys||[])]){m.start-=offset;m.end-=offset;}
+ if(s.diplomacy){shiftDiplomacy(s,-offset);for(const r of Object.values(s.diplomacy.relations))r.changed=Math.min(base,r.changed);for(const q of s.diplomacy.offers){q.created=Math.min(base,q.created);q.closed=Math.max(0,Math.min(base,q.closed));}for(const h of s.diplomacy.history)h.at=Math.min(base,h.at);}
  if(s.management){s.management.next-=offset;for(const e of s.management.history)e.at=Math.min(base,e.at);for(const p of Object.values(s.management.plans))p.lastAt=Math.min(base,p.lastAt);}
  for(const r of s.reports)if(!known.has(r.id))r.at=base;
  for(const h of s.aiHistory||[])h.at=Math.min(base,h.at);
@@ -148,7 +152,7 @@ function village(id,name,x,y,owner=PLAYER,lv=1){
 function fresh(now=Date.now()){
  const vs=[village('home','Valedoferro',9,7),village('n1','Bosque Cinzento',7,6,'neutral',1),village('n2','Ponte dos Corvos',12,8,'neutral',1),village('n3','Vila de Pedra',4,10,'neutral',2),village('n4','Vales do Sul',14,12,'neutral',2),village('n5','Carvalhal',10,3,'neutral',1),village('a1','Forte Vargan',3,3,'north',3),village('a2','Vigia do Norte',5,5,'north',2),village('b1','Brumaforte',15,4,'east',3),village('b2','Campos de Arven',15,8,'east',2)];
  for(const v of vs.filter(v=>v.owner==='neutral')){v.troops.spear=Math.floor(v.troops.spear*.35);v.troops.sword=Math.floor(v.troops.sword*.25);v.troops.archer=0;v.buildings.wall=0;}
- const s={version:1,rules:{},profile:{name:'Lorde Lucas',house:'Casa Valedoferro'},settings:normalizeSettings(),villages:vs,selected:'home',missions:[],reports:[],logs:[],last:now,nextAI:now+180000,nextNeutral:now+600000,neutralRevision:0,specialSeeded:false,territoryHistory:[]};seedSpecialVillages(s);initializeAI(s);initializeManagement(s);return s;
+ const s={version:1,rules:{},profile:{name:'Lorde Lucas',house:'Casa Valedoferro'},settings:normalizeSettings(),villages:vs,selected:'home',missions:[],reports:[],logs:[],last:now,nextAI:now+180000,nextNeutral:now+600000,neutralRevision:0,specialSeeded:false,territoryHistory:[]};seedSpecialVillages(s);initializeAI(s);initializeManagement(s);initializeDiplomacy(s);return s;
 }
 const lookup=(s,id)=>s.villages.find(v=>v.id===id);
 const own=(s)=>s.villages.filter(v=>v.owner===PLAYER);
@@ -190,7 +194,7 @@ function cancel(s,v,type,id,refund=true){const qs=v.queues[type];if(!qs)return;c
 function complete(s,v,type,q){if(type==='build'){v.buildings[q.key]=Math.max(v.buildings[q.key],q.target);if(v.owner===PLAYER)report(s,'Construção concluída',BUILD[q.key].name+' alcançou o nível '+q.target+' em '+v.name+'.','build');}else if(type==='train'){v.troops[q.key]+=q.count;if(v.owner===PLAYER)report(s,'Recrutamento concluído',q.count+' × '+TROOPS[q.key].name+' chegaram a '+v.name+'.','train');}else{v.tech[q.key]=Math.max(v.tech[q.key],q.target);if(v.owner===PLAYER)report(s,'Pesquisa concluída',TECH[q.key].name+' alcançou o nível '+q.target+'.','research');}}
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function travelTime(s,a,b,t){let speed=Math.min(...Object.keys(t).filter(k=>t[k]>0).map(k=>TROOPS[k].speed));if(!Number.isFinite(speed))return 0;return Math.max(3000,Math.round(distance(a,b)*3600000/speed/s.settings.travelSpeed/(1+a.tech.logistics*.1)));}
-function send(s,from,to,units,type='raid',ai=false,options={}){if(!ai)ensurePlayer(from);if(!to||!from||to.id===from.id)throw Error('Destino inválido.');if(!['raid','attack','conquer','spy','support'].includes(type))throw Error('Missão inválida.');if(!missionAllowed(s,type))throw Error('Esta missão está desativada nas regras do jogo.');if(type==='support'&&from.owner!==to.owner)throw Error('Envie reforços somente para suas próprias aldeias.');if(type!=='support'&&from.owner===to.owner)throw Error('Não é possível atacar sua própria aldeia.');const t=dict(TROOPS);for(const k of Object.keys(t)){t[k]=int(units[k],0,1e7);if(t[k]>from.troops[k])throw Error('Tropas insuficientes: '+TROOPS[k].name);}if(!sum(t))throw Error('Selecione ao menos uma unidade.');if(type==='spy'&&(t.scout===0||sum(t)!==t.scout))throw Error('Espionagem exige apenas batedores.');if(type==='conquer'&&!t.commander)throw Error('A conquista exige um comandante.');for(const k of Object.keys(t))from.troops[k]-=t[k];const travel=travelTime(s,from,to,t);s.missions.push({id:uid(),from:from.id,to:to.id,owner:from.owner,type,tactic:setting(s,'battleTactics')?validTactic(options.tactic):'balanced',siegeTarget:setting(s,'siegeDamage')&&setting(s,'targetedSiege')&&type!=='raid'?validSiegeTarget(options.siegeTarget):'',phase:'out',troops:t,loot:dict(RES),travel,start:s.last,end:s.last+travel,tech:clone(from.tech),smith:level(from,'smith'),hospital:level(from,'hospital')});}
+function send(s,from,to,units,type='raid',ai=false,options={}){if(!ai)ensurePlayer(from);if(!to||!from||to.id===from.id)throw Error('Destino inválido.');if(!['raid','attack','conquer','spy','support'].includes(type))throw Error('Missão inválida.');if(!missionAllowed(s,type))throw Error('Esta missão está desativada nas regras do jogo.');if(!diplomaticMissionAllowed(s,from.owner,to.owner,type))throw Error(diplomacyBlockReason(s,from.owner,to.owner,type));const t=dict(TROOPS);for(const k of Object.keys(t)){t[k]=int(units[k],0,1e7);if(t[k]>from.troops[k])throw Error('Tropas insuficientes: '+TROOPS[k].name);}if(!sum(t))throw Error('Selecione ao menos uma unidade.');if(type==='spy'&&(t.scout===0||sum(t)!==t.scout))throw Error('Espionagem exige apenas batedores.');if(type==='conquer'&&!t.commander)throw Error('A conquista exige um comandante.');for(const k of Object.keys(t))from.troops[k]-=t[k];const travel=travelTime(s,from,to,t);s.missions.push({id:uid(),from:from.id,to:to.id,owner:from.owner,type,tactic:setting(s,'battleTactics')?validTactic(options.tactic):'balanced',siegeTarget:setting(s,'siegeDamage')&&setting(s,'targetedSiege')&&type!=='raid'?validSiegeTarget(options.siegeTarget):'',phase:'out',troops:t,loot:dict(RES),travel,start:s.last,end:s.last+travel,tech:clone(from.tech),smith:level(from,'smith'),hospital:level(from,'hospital')});}
 function power(t,mode){return Object.keys(TROOPS).reduce((a,k)=>a+(t[k]||0)*TROOPS[k][mode],0);}
 function losses(t,f){return Object.fromEntries(Object.keys(TROOPS).map(k=>[k,Math.min(t[k],Math.round(t[k]*f))]));}
 function minus(t,l){Object.keys(TROOPS).forEach(k=>t[k]=Math.max(0,t[k]-l[k]));}
@@ -286,8 +290,10 @@ function damageBuilding(s,v,k,after){
 function resolveMission(s,m){let from=lookup(s,m.from),to=lookup(s,m.to);if(m.phase==='return'){const home=from?.owner===m.owner?from:s.villages.find(v=>v.owner===m.owner);if(home){for(const k in m.troops)home.troops[k]+=m.troops[k];for(const k in m.loot)home.resources[k]=Math.min(capacity(home,s),home.resources[k]+m.loot[k]);if(m.owner===PLAYER)report(s,'Exército retornou',home.name+' recebeu '+sum(m.troops)+' tropas e '+Math.floor(sum(m.loot))+' recursos.','return');}return;}
  if(!to){returnMission(s,m);return;}
  if(!missionAllowed(s,m.type)){if(m.owner===PLAYER)report(s,'Missão retornando','A missão foi desativada nas regras do jogo. As tropas retornam sem combater.','system');returnMission(s,m);return;}
- if(m.type==='support'){if(to.owner===m.owner){for(const k in m.troops)to.troops[k]+=m.troops[k];if(RIVALS.includes(m.owner))aiEvent(s,m.owner,'support','Reforços chegaram a '+to.name+' ('+sum(m.troops)+' unidades).',m.from,m.to);if(m.owner===PLAYER)report(s,'Reforços chegaram',sum(m.troops)+' soldados foram transferidos para '+to.name+'.','return');}else returnMission(s,m);return;}
+ if(!diplomaticMissionAllowed(s,m.owner,to.owner,m.type)){if(m.owner===PLAYER||to.owner===PLAYER)report(s,'Missão retornando','A missão foi cancelada pela relação diplomática vigente.','diplomacy');returnMission(s,m);return;}
+ if(m.type==='support'){if(canSupport(s,m.owner,to.owner)){for(const k in m.troops)to.troops[k]+=m.troops[k];if(RIVALS.includes(m.owner))aiEvent(s,m.owner,'support','Reforços chegaram a '+to.name+' ('+sum(m.troops)+' unidades).',m.from,m.to);if(m.owner===PLAYER||to.owner===PLAYER)report(s,'Reforços chegaram',sum(m.troops)+' soldados foram transferidos para '+to.name+'.','return');}else returnMission(s,m);return;}
  if(to.owner===m.owner){returnMission(s,m);return;}
+ if(setting(s,'diplomacyEnabled')&&pairOK(m.owner,to.owner))setAffinity(s,m.owner,to.owner,m.type==='spy'?-2:-5);
  const visible=m.owner===PLAYER||to.owner===PLAYER;
  if(m.type==='spy'){const chance=to.troops.scout*2+level(to,'tower')*2;const lost=Math.min(m.troops.scout,Math.floor(chance/(1+level(from||to,'tower')*.12)));m.troops.scout-=lost;
  if(RIVALS.includes(m.owner)){if(m.troops.scout>0){rememberIntel(s,m.owner,to);aiEvent(s,m.owner,'spy','Espionagem bem-sucedida em '+to.name+'.',m.from,m.to);}else aiEvent(s,m.owner,'spy','Espionagem sem sobreviventes em '+to.name+'.',m.from,m.to);}
@@ -463,7 +469,7 @@ function aiDispatch(s,v,to,units,type){
 }
 function aiReinforcement(s,v,p){
  if(!setting(s,'aiReinforce')||!missionAllowed(s,'support'))return false;
- const incoming=s.missions.filter(m=>m.phase==='out'&&m.owner!==v.owner&&['raid','attack','conquer'].includes(m.type)&&lookup(s,m.to)?.owner===v.owner&&m.to!==v.id);
+ const incoming=s.missions.filter(m=>m.phase==='out'&&m.owner!==v.owner&&['raid','attack','conquer'].includes(m.type)&&canSupport(s,v.owner,lookup(s,m.to)?.owner)&&m.to!==v.id&&canHostile(s,m.owner,lookup(s,m.to)?.owner));
  for(const m of incoming.sort((a,b)=>a.end-b.end)){
   const to=lookup(s,m.to);if(!to||s.missions.some(q=>q.type==='support'&&q.to===to.id&&q.owner===v.owner&&q.phase==='out'))continue;
   const threat=power(m.troops,'atk')*(1+m.tech.attack*.08+m.smith*.02)*setting(s,'attackMultiplier');
@@ -480,7 +486,7 @@ function aiMilitary(s,v,p,profile){
  if(!setting(s,'aiAttacks'))return;
  const st=s.aiStats[v.owner],playerBusy=s.missions.some(m=>RIVALS.includes(m.owner)&&m.phase==='out'&&['raid','attack','conquer'].includes(m.type)&&lookup(s,m.to)?.owner===PLAYER);
  const playerAvailable=setting(s,'aiAttackPlayer')&&!playerBusy&&(!st.lastPlayerAttack||s.last-st.lastPlayerAttack>=setting(s,'aiPlayerCooldown')*1000);
- const hostiles=s.villages.filter(a=>a.owner!==v.owner&&distance(v,a)<=setting(s,'aiRadius')&&(a.owner==='neutral'||(a.owner===PLAYER?playerAvailable:setting(s,'aiRivalWars'))));
+ const hostiles=s.villages.filter(a=>canHostile(s,v.owner,a.owner)&&distance(v,a)<=setting(s,'aiRadius')&&(a.owner==='neutral'||(a.owner===PLAYER?playerAvailable:setting(s,'aiRivalWars'))));
  const pending=new Set(s.missions.filter(m=>m.owner===v.owner&&m.phase==='out'&&m.type!=='support').map(m=>m.to));
  const canExpand=setting(s,'aiExpansion')&&missionAllowed(s,'conquer')&&v.troops.commander>0&&(!st.lastConquestOrder||s.last-st.lastConquestOrder>=setting(s,'aiConquestCooldown')*1000)&&s.villages.filter(a=>a.owner===v.owner).length+s.missions.filter(m=>m.owner===v.owner&&m.phase==='out'&&m.type==='conquer').length<setting(s,'aiMaxVillages');
  if(canExpand){
@@ -694,13 +700,241 @@ function automationTurn(s){
  g.cursor=(cursor+count)%vs.length;g.revision++;
 }
 
+// Diplomatic relations are symmetric. The three existing houses remain the playable world.
+const HOUSES=[PLAYER,...RIVALS];
+const RELATIONS={neutral:{name:'Sem tratado',icon:'◌',color:'#967d57'},war:{name:'Guerra',icon:'⚔',color:'#a64632'},pact:{name:'Não agressão',icon:'⚖',color:'#9a793a'},alliance:{name:'Aliança',icon:'✦',color:'#527a51'},truce:{name:'Trégua',icon:'⌛',color:'#6989a6'},tribe:{name:'Mesma tribo',icon:'⚑',color:'#587f85'}};
+const DIPLO_COLORS=['#88652e','#506e8c','#56794b','#a34e42','#735983','#43817c','#8b7962'];
+const OFFER_KINDS=['pact','alliance','truce','invite'];
+const houseValid=o=>HOUSES.includes(o);
+const pairKey=(a,b)=>HOUSES.filter(o=>o===a||o===b).join(':');
+const pairOK=(a,b)=>houseValid(a)&&houseValid(b)&&a!==b;
+const houseVillages=(s,o)=>s.villages.filter(v=>v.owner===o);
+const houseExists=(s,o)=>houseVillages(s,o).length>0;
+const housePoints=(s,o)=>houseVillages(s,o).reduce((n,v)=>n+points(v),0);
+const houseEmbassy=(s,o)=>Math.max(0,...houseVillages(s,o).map(v=>level(v,'embassy')));
+const tribeOf=(s,o)=>s.diplomacy?.tribes.find(t=>t.members.includes(o))||null;
+function diplomacyPair(s,a,b){return s.diplomacy?.relations[pairKey(a,b)]||{kind:'neutral',affinity:0,until:0,changed:0};}
+function relation(s,a,b){
+ if(a===b)return 'own';
+ if(!pairOK(a,b)||!setting(s,'diplomacyEnabled'))return 'neutral';
+ if(setting(s,'tribesEnabled')&&tribeOf(s,a)?.members.includes(b))return 'tribe';
+ const r=diplomacyPair(s,a,b);
+ return r.kind==='truce'&&r.until<=s.last?'neutral':r.kind;
+}
+function canHostile(s,a,b){
+ if(a===b)return false;
+ if(!pairOK(a,b)||!setting(s,'diplomacyEnabled'))return true;
+ const r=relation(s,a,b);
+ return !['alliance','pact','truce','tribe'].includes(r)&&(!setting(s,'diplomacyWarRequired')||r==='war');
+}
+function canSupport(s,a,b){return a===b||(pairOK(a,b)&&setting(s,'diplomacyEnabled')&&setting(s,'alliedSupport')&&['alliance','tribe'].includes(relation(s,a,b)));}
+function diplomaticMissionAllowed(s,a,b,type){return type==='support'?canSupport(s,a,b):canHostile(s,a,b);}
+function diplomacyBlockReason(s,a,b,type){
+ if(type==='support')return 'Reforços somente entre aldeias da mesma casa ou aliadas, quando a regra está ativa.';
+ if(a===b)return 'Não é possível atacar sua própria aldeia.';
+ return setting(s,'diplomacyWarRequired')&&relation(s,a,b)==='neutral'?'Declare guerra antes de enviar uma missão hostil.':'Missão impedida por '+(RELATIONS[relation(s,a,b)]?.name||'um acordo diplomático')+'.';
+}
+function initializeDiplomacy(s){
+ const raw=s.diplomacy&&typeof s.diplomacy==='object'?s.diplomacy:{},d={relations:{},tribes:[],offers:[],history:[],next:0,revision:int(raw.revision,0,1e9)};
+ for(let i=0;i<HOUSES.length;i++)for(let j=i+1;j<HOUSES.length;j++){
+  const key=pairKey(HOUSES[i],HOUSES[j]),r=raw.relations?.[key]||{},kind=Object.hasOwn(RELATIONS,r.kind)&&r.kind!=='tribe'?r.kind:'neutral';
+  d.relations[key]={kind:kind==='truce'&&!(Number.isFinite(r.until)&&r.until>s.last)?'neutral':kind,affinity:int(r.affinity??0,-100,100),until:kind==='truce'&&Number.isFinite(r.until)&&r.until>s.last?r.until:0,changed:int(r.changed,0,s.last)};
+ }
+ const used=new Set(),ids=new Set(),tags=new Set();
+ for(const t of Array.isArray(raw.tribes)?raw.tribes:[]){
+  if(!t||typeof t.id!=='string'||ids.has(t.id)||!houseValid(t.leader)||used.has(t.leader))continue;
+  const tag=String(t.tag||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(tag.length<2||tags.has(tag))continue;
+  const members=[t.leader,...new Set((Array.isArray(t.members)?t.members:[]).filter(o=>houseValid(o)&&o!==t.leader&&!used.has(o)))];
+  members.forEach(o=>used.add(o));ids.add(t.id);tags.add(tag);
+  d.tribes.push({id:t.id,name:String(t.name||tag).slice(0,40),tag,color:DIPLO_COLORS.includes(t.color)?t.color:DIPLO_COLORS[0],leader:t.leader,members,description:String(t.description||'').slice(0,240),created:int(t.created,0,s.last)});
+ }
+ const offerIds=new Set(),pendingPairs=new Set();
+ for(const q of (Array.isArray(raw.offers)?raw.offers:[]).slice(0,120)){
+  if(!q||typeof q.id!=='string'||offerIds.has(q.id)||!pairOK(q.from,q.to)||!OFFER_KINDS.includes(q.kind)||!['pending','accepted','rejected','cancelled','expired'].includes(q.status)||!Number.isFinite(q.due)||!Number.isFinite(q.created))continue;
+  const key=pairKey(q.from,q.to);if(q.status==='pending'&&pendingPairs.has(key))continue;if(q.status==='pending')pendingPairs.add(key);
+  offerIds.add(q.id);d.offers.push({id:q.id,from:q.from,to:q.to,kind:q.kind,tribe:String(q.tribe||''),status:q.status,created:Math.max(0,Math.min(s.last,q.created)),due:Math.max(0,q.due),closed:int(q.closed,0,s.last),reason:String(q.reason||'').slice(0,180)});
+ }
+ d.history=(Array.isArray(raw.history)?raw.history:[]).filter(h=>h&&typeof h.text==='string'&&Number.isFinite(h.at)).slice(0,150).map(h=>({id:String(h.id||uid()),kind:String(h.kind||'event').slice(0,24),text:h.text.slice(0,350),at:Math.max(0,Math.min(s.last,h.at))}));
+ d.next=Number.isFinite(raw.next)&&raw.next>=0?raw.next:s.last+setting(s,'diplomacyInterval')*1000;s.diplomacy=d;
+}
+function diplomacyEvent(s,kind,text,visible=true){
+ const d=s.diplomacy;d.history.unshift({id:uid(),kind,text,at:s.last});d.history=d.history.slice(0,150);d.revision++;
+ if(visible)report(s,'Diplomacia · '+({relation:'Tratado',offer:'Proposta',accepted:'Acordo aceito',rejected:'Acordo rejeitado',tribe:'Tribo',expired:'Trégua encerrada',gift:'Presente',cancelled:'Proposta cancelada'}[kind]||'Crônica'),text,'diplomacy');
+}
+function ensureDiplomacy(s,o,embassy=true){
+ if(!setting(s,'diplomacyEnabled'))throw Error('Diplomacia desativada nas regras.');
+ if(!houseValid(o)||!houseExists(s,o))throw Error('Esta casa não possui aldeias.');
+ if(embassy&&setting(s,'diplomacyEmbassyRequired')&&houseEmbassy(s,o)<setting(s,'diplomacyEmbassyLevel'))throw Error('Construa uma Embaixada de nível '+setting(s,'diplomacyEmbassyLevel')+' em uma aldeia da casa.');
+}
+function setAffinity(s,a,b,amount,absolute=false){
+ if(!pairOK(a,b))throw Error('Escolha duas casas diferentes.');
+ const r=diplomacyPair(s,a,b);r.affinity=int(absolute?amount:r.affinity+amount,-100,100);s.diplomacy.revision++;return r.affinity;
+}
+function closeOffer(s,q,status,reason){
+ q.status=status;q.closed=s.last;q.reason=String(reason||'').slice(0,180);
+ diplomacyEvent(s,status,ownerName(s,q.from)+' → '+ownerName(s,q.to)+': '+offerName(q.kind)+' · '+(reason||status)+'.',q.from===PLAYER||q.to===PLAYER);
+}
+function cancelPairOffers(s,a,b,except=''){
+ for(const q of s.diplomacy.offers)if(q.status==='pending'&&q.id!==except&&pairKey(q.from,q.to)===pairKey(a,b))closeOffer(s,q,'cancelled','Relação alterada');
+}
+function setRelation(s,a,b,kind,admin=false,except=''){
+ if(!pairOK(a,b)||!Object.hasOwn(RELATIONS,kind)||kind==='tribe')throw Error('Relação inválida.');
+ if(!admin){ensureDiplomacy(s,a,false);if(!houseExists(s,b))throw Error('Casa sem aldeias.');}
+ if(tribeOf(s,a)?.members.includes(b))throw Error('Casas da mesma tribo já são aliadas. Remova a associação primeiro.');
+ const r=diplomacyPair(s,a,b);r.kind=kind;r.until=kind==='truce'?s.last+setting(s,'diplomacyTruceHours')*3600000:0;r.changed=s.last;
+ cancelPairOffers(s,a,b,except);
+ diplomacyEvent(s,'relation',ownerName(s,a)+' ↔ '+ownerName(s,b)+' · '+RELATIONS[kind].name+'.',a===PLAYER||b===PLAYER);return r;
+}
+function declareWar(s,a,b){
+ ensureDiplomacy(s,a,false);const r=relation(s,a,b);
+ if(['tribe','truce','pact','alliance'].includes(r))throw Error('Encerre o acordo vigente e aguarde o término da trégua.');
+ if(r==='war')throw Error('As casas já estão em guerra.');
+ setRelation(s,a,b,'war');setAffinity(s,a,b,-20);
+}
+function endTreaty(s,a,b){
+ ensureDiplomacy(s,a,false);if(!['pact','alliance'].includes(relation(s,a,b)))throw Error('Não há tratado que possa ser encerrado.');
+ setRelation(s,a,b,'truce');setAffinity(s,a,b,-10);
+}
+function createTribe(s,leader,raw,admin=false){
+ if(!admin){ensureDiplomacy(s,leader);if(!setting(s,'tribesEnabled'))throw Error('Tribos desativadas nas regras.');}
+ if(!houseValid(leader)||tribeOf(s,leader))throw Error('A casa já pertence a uma tribo ou é inválida.');
+ const t={id:uid(),leader,members:[leader],created:s.last};editTribe(s,t,raw,true);s.diplomacy.tribes.push(t);
+ diplomacyEvent(s,'tribe',ownerName(s,leader)+' fundou '+t.name+' ['+t.tag+'].',leader===PLAYER);return t;
+}
+function editTribe(s,t,raw,isNew=false){
+ const name=String(raw.name||'').trim().slice(0,40),tag=String(raw.tag||'').trim().toUpperCase();
+ if(name.length<3||!/^[A-Z0-9]{2,6}$/.test(tag))throw Error('Nome com 3 a 40 caracteres e sigla de 2 a 6 letras/números.');
+ if(s.diplomacy.tribes.some(x=>x.id!==t.id&&(x.tag===tag||x.name.toLocaleLowerCase('pt-BR')===name.toLocaleLowerCase('pt-BR'))))throw Error('Nome ou sigla já existe.');
+ Object.assign(t,{name,tag,color:DIPLO_COLORS.includes(raw.color)?raw.color:DIPLO_COLORS[0],description:String(raw.description||'').trim().slice(0,240)});
+ if(!isNew)diplomacyEvent(s,'tribe','Identidade de '+name+' ['+tag+'] atualizada.',t.members.includes(PLAYER));return t;
+}
+function addTribeMember(s,t,o,admin=false){
+ if(!t||!s.diplomacy.tribes.includes(t)||!houseValid(o)||tribeOf(s,o)||!houseExists(s,o))throw Error('Casa indisponível para associação.');
+ if(!admin){if(!setting(s,'tribesEnabled')||!setting(s,'diplomacyEnabled'))throw Error('Tribos desativadas.');if(t.members.some(m=>['war','truce'].includes(relation(s,m,o))))throw Error('Encerre conflitos ou aguarde as tréguas com os membros.');}
+ for(const m of t.members){const r=diplomacyPair(s,m,o);r.kind='neutral';r.until=0;r.changed=s.last;cancelPairOffers(s,m,o);}
+ t.members.push(o);diplomacyEvent(s,'tribe',ownerName(s,o)+' entrou em '+t.name+' ['+t.tag+'].',o===PLAYER||t.members.includes(PLAYER));return t;
+}
+function transferTribeLeadership(s,t,to,admin=false){
+ if(!t||!s.diplomacy.tribes.includes(t)||!t.members.includes(to)||!houseExists(s,to)||t.leader===to)throw Error('Escolha outro membro com aldeias.');
+ if(!admin){ensureDiplomacy(s,t.leader,false);if(!setting(s,'tribesEnabled'))throw Error('Tribos desativadas.');}
+ const old=t.leader;t.leader=to;
+ for(const q of s.diplomacy.offers)if(q.status==='pending'&&q.kind==='invite'&&q.tribe===t.id&&q.from===old)closeOffer(s,q,'cancelled','Liderança alterada');
+ diplomacyEvent(s,'tribe',ownerName(s,to)+' assumiu a liderança de '+t.name+'.',t.members.includes(PLAYER));return t;
+}
+function leaveTribe(s,o,admin=false){
+ const t=tribeOf(s,o);if(!t)throw Error('Casa sem tribo.');
+ if(!admin){ensureDiplomacy(s,o,false);if(!setting(s,'tribesEnabled'))throw Error('Tribos desativadas.');}
+ const others=t.members.filter(m=>m!==o),visible=t.members.includes(PLAYER);t.members=others;
+ if(!others.length)s.diplomacy.tribes=s.diplomacy.tribes.filter(x=>x.id!==t.id);
+ else if(t.leader===o)t.leader=others[0];
+ for(const m of others){const r=diplomacyPair(s,m,o);r.kind='truce';r.until=s.last+setting(s,'diplomacyTruceHours')*3600000;r.changed=s.last;cancelPairOffers(s,m,o);}
+ for(const q of s.diplomacy.offers)if(q.status==='pending'&&q.kind==='invite'&&q.tribe===t.id&&q.from===o)closeOffer(s,q,'cancelled','Liderança alterada');
+ diplomacyEvent(s,'tribe',ownerName(s,o)+' saiu de '+t.name+(others.length?' · trégua com antigos membros.':' · tribo dissolvida.'),visible);
+}
+function dissolveTribe(s,t,admin=false){
+ if(!t||!s.diplomacy.tribes.includes(t))throw Error('Tribo inexistente.');
+ if(!admin){ensureDiplomacy(s,t.leader,false);if(!setting(s,'tribesEnabled'))throw Error('Tribos desativadas.');}
+ while(t.members.length)leaveTribe(s,t.members[0],true);
+ for(const q of s.diplomacy.offers)if(q.status==='pending'&&q.tribe===t.id)closeOffer(s,q,'cancelled','Tribo dissolvida');
+}
+const offerName=k=>k==='invite'?'Convite para tribo':RELATIONS[k]?.name||'Proposta';
+function offerEligible(s,from,to,kind,tribe=''){
+ if(!pairOK(from,to)||!OFFER_KINDS.includes(kind)||!houseExists(s,from)||!houseExists(s,to))return 'Casas ou proposta indisponíveis.';
+ const r=relation(s,from,to);
+ if(r==='tribe')return 'Casas já pertencem à mesma tribo.';
+ if(kind==='invite'){
+  if(!setting(s,'tribesEnabled'))return 'Tribos desativadas.';
+  const t=s.diplomacy.tribes.find(t=>t.id===tribe&&t.leader===from);if(!t||tribeOf(s,to))return 'Convite requer uma tribo liderada pelo remetente e uma casa sem tribo.';
+  if(t.members.some(m=>['war','truce'].includes(relation(s,m,to))))return 'A casa tem guerra ou trégua com um dos membros.';
+ }else if(kind==='truce'){if(r!=='war')return 'A trégua só pode ser negociada durante uma guerra.';}
+ else if(r===kind||r==='alliance'||r==='war'||r==='truce')return 'A relação atual não permite essa proposta.';
+ return '';
+}
+function offerScore(s,from,to,kind){
+ const p=s.aiProfiles[to],person=p?.personality||'balanced',agg=p?.aggression??100,aff=diplomacyPair(s,from,to).affinity;
+ const strength=Math.max(-20,Math.min(20,Math.log2((housePoints(s,from)+100)/(housePoints(s,to)+100))*10));
+ return Math.round(aff+strength+(person==='defensive'||person==='economic'?18:person==='aggressive'?-10:5)+(100-agg)*.20+(kind==='truce'?35:kind==='pact'?20:kind==='invite'?-10:0));
+}
+function propose(s,from,to,kind,tribe='',automatic=false){
+ ensureDiplomacy(s,from,!automatic&&kind!=='truce');
+ const reason=offerEligible(s,from,to,kind,tribe);if(reason)throw Error(reason);
+ const d=s.diplomacy,key=pairKey(from,to);
+ if(d.offers.some(q=>q.status==='pending'&&pairKey(q.from,q.to)===key))throw Error('Já existe proposta pendente entre estas casas.');
+ const recent=d.offers.find(q=>q.from===from&&q.to===to&&q.status!=='pending');
+ if(recent&&s.last-recent.closed<setting(s,'diplomacyCooldown')*1000)throw Error('Aguarde o intervalo entre propostas.');
+ const q={id:uid(),from,to,kind,tribe,status:'pending',created:s.last,due:s.last+setting(s,to===PLAYER?'diplomacyOfferHours':'diplomacyResponseSeconds')*(to===PLAYER?3600000:1000),closed:0,reason:''};
+ d.offers.unshift(q);if(d.offers.length>120)d.offers=d.offers.filter((o,i)=>i<110||o.status==='pending').slice(0,120);
+ diplomacyEvent(s,'offer',ownerName(s,from)+' propôs '+offerName(kind)+' a '+ownerName(s,to)+'.',from===PLAYER||to===PLAYER);return q;
+}
+function answerOffer(s,id,accept,actor,admin=false){
+ const q=s.diplomacy.offers.find(q=>q.id===id&&q.status==='pending');if(!q)throw Error('Proposta indisponível.');
+ if(!admin&&actor!==q.to)throw Error('Somente o destinatário pode responder.');
+ if(!admin)ensureDiplomacy(s,actor,false);
+ if(!accept){closeOffer(s,q,'rejected','Proposta recusada');return q;}
+ const reason=offerEligible(s,q.from,q.to,q.kind,q.tribe);
+ if(reason){closeOffer(s,q,'cancelled',reason);return q;}
+ // Mark resolved before changing the relation; no cancellation of the accepted offer.
+ q.status='accepted';
+ if(q.kind==='invite')addTribeMember(s,s.diplomacy.tribes.find(t=>t.id===q.tribe),q.to,admin);
+ else setRelation(s,q.from,q.to,q.kind,true,q.id);
+ setAffinity(s,q.from,q.to,8);closeOffer(s,q,'accepted','Proposta aceita');return q;
+}
+function cancelOffer(s,id,actor,admin=false){
+ const q=s.diplomacy.offers.find(q=>q.id===id&&q.status==='pending');if(!q||!admin&&q.from!==actor)throw Error('Proposta indisponível.');
+ closeOffer(s,q,'cancelled','Cancelada pelo remetente');
+}
+function giftGold(s,from,to,amount){
+ ensureDiplomacy(s,from.owner);if(!pairOK(from.owner,to)||!houseExists(s,to)||relation(s,from.owner,to)==='war')throw Error('Presente indisponível.');
+ const n=int(amount,1,1000000);if(n>from.resources.gold)throw Error('Ouro insuficiente.');
+ const dest=houseVillages(s,to).sort((a,b)=>(capacity(b,s)-b.resources.gold)-(capacity(a,s)-a.resources.gold))[0];
+ const accepted=Math.min(n,Math.floor(capacity(dest,s)-dest.resources.gold));if(accepted<setting(s,'diplomacyGiftRate'))throw Error('O presente deve entregar ao menos '+setting(s,'diplomacyGiftRate')+' ouro. Confira o estoque e o espaço da casa.');
+ from.resources.gold-=accepted;dest.resources.gold+=accepted;
+ const gain=Math.min(20,Math.max(1,Math.floor(accepted/setting(s,'diplomacyGiftRate'))));setAffinity(s,from.owner,to,gain);
+ diplomacyEvent(s,'gift',ownerName(s,from.owner)+' enviou '+accepted+' ouro a '+ownerName(s,to)+' (afinidade +'+gain+').');return accepted;
+}
+function shiftDiplomacy(s,dt){
+ const d=s.diplomacy;d.next+=dt;
+ for(const r of Object.values(d.relations))if(r.kind==='truce')r.until+=dt;
+ for(const q of d.offers){if(q.status==='pending')q.due+=dt;else if(q.closed)q.closed+=dt;}
+}
+function diplomacyDue(s){
+ if(!setting(s,'diplomacyEnabled'))return Infinity;
+ const d=s.diplomacy;return Math.min(...Object.values(d.relations).filter(r=>r.kind==='truce').map(r=>r.until),...d.offers.filter(q=>q.status==='pending').map(q=>q.due),setting(s,'diplomacyAI')&&setting(s,'ai')?d.next:Infinity);
+}
+function diplomacyTurn(s,allowAI=true){
+ const d=s.diplomacy;if(!setting(s,'diplomacyEnabled'))return;
+ for(const [key,r] of Object.entries(d.relations))if(r.kind==='truce'&&r.until<=s.last){const [a,b]=key.split(':');r.kind='neutral';r.until=0;r.changed=s.last;diplomacyEvent(s,'expired','Trégua entre '+ownerName(s,a)+' e '+ownerName(s,b)+' encerrada.',a===PLAYER||b===PLAYER);}
+ for(const q of d.offers.filter(q=>q.status==='pending'&&q.due<=s.last)){
+  if(q.to===PLAYER){closeOffer(s,q,'expired','Prazo de resposta encerrado');continue;}
+  const reason=offerEligible(s,q.from,q.to,q.kind,q.tribe);
+  if(reason){closeOffer(s,q,'cancelled',reason);continue;}
+  const score=offerScore(s,q.from,q.to,q.kind);
+  if(score<setting(s,'diplomacyAcceptance'))closeOffer(s,q,'rejected','A casa não considera o acordo vantajoso (avaliação '+score+').');
+  else answerOffer(s,q.id,true,q.to);
+ }
+ if(d.next<=s.last){
+  d.next=s.last+setting(s,'diplomacyInterval')*1000;
+  if(allowAI&&setting(s,'diplomacyAI')&&setting(s,'ai'))for(const o of RIVALS){
+   if(!s.aiProfiles[o]?.enabled||!houseExists(s,o))continue;
+   for(const to of HOUSES.filter(x=>x!==o)){
+    const r=relation(s,o,to),tribe=tribeOf(s,o),invite=tribe?.leader===o&&diplomacyPair(s,o,to).affinity>=40&&!offerEligible(s,o,to,'invite',tribe.id),kind=invite?'invite':r==='war'?'truce':r==='neutral'?'pact':r==='pact'?'alliance':null;
+    if(!kind||diplomacyPair(s,o,to).affinity<(kind==='truce'?-35:kind==='pact'?0:40))continue;
+    if(to!==PLAYER&&offerScore(s,o,to,kind)<setting(s,'diplomacyAcceptance'))continue;
+    if(to===PLAYER&&offerScore(s,to,o,kind)<setting(s,'diplomacyAcceptance'))continue;
+    try{propose(s,o,to,kind,invite?tribe.id:'',true);break;}catch{}
+   }
+  }
+ }
+}
+
 function tick(s,now=Date.now()){
  if(!Number.isFinite(now)||now<=s.last)return;
- if(s.settings.paused){const dt=now-s.last;for(const v of s.villages)for(const qs of Object.values(v.queues))for(const q of qs){q.start+=dt;q.end+=dt;}for(const m of [...s.missions,...(s.convoys||[])]){m.start+=dt;m.end+=dt;}if(s.management)s.management.next+=dt;s.nextAI+=dt;s.nextNeutral+=dt;for(const a of Object.values(s.aiStats||{}))for(const k of ['lastConquestOrder','lastPlayerAttack'])if(a[k])a[k]+=dt;for(const data of Object.values(s.aiIntel||{}))for(const i of Object.values(data))i.at+=dt;s.last=now;return;}
+ if(s.settings.paused){const dt=now-s.last;for(const v of s.villages)for(const qs of Object.values(v.queues))for(const q of qs){q.start+=dt;q.end+=dt;}for(const m of [...s.missions,...(s.convoys||[])]){m.start+=dt;m.end+=dt;}if(s.management)s.management.next+=dt;shiftDiplomacy(s,dt);s.nextAI+=dt;s.nextNeutral+=dt;for(const a of Object.values(s.aiStats||{}))for(const k of ['lastConquestOrder','lastPlayerAttack'])if(a[k])a[k]+=dt;for(const data of Object.values(s.aiIntel||{}))for(const i of Object.values(data))i.at+=dt;s.last=now;return;}
  // Limit AI catch-up to the last 24h, but apply all production and pending events chronologically.
  if(s.nextAI<now-86400000)s.nextAI=now-86400000;
  if(!Number.isFinite(s.nextNeutral))s.nextNeutral=s.last+setting(s,'neutralInterval')*1000;if(s.nextNeutral<now-86400000)s.nextNeutral=now-86400000;
  if(s.management.next<now-86400000)s.management.next=now-86400000;
+ if(s.diplomacy.next<now-86400000)s.diplomacy.next=now-86400000;
  const neutralActive=()=>setting(s,'barbarianGrowth')||setting(s,'bonusGrowth')||setting(s,'autoSpawn');
  let guard=0;
  while(s.last<now){
@@ -708,10 +942,12 @@ function tick(s,now=Date.now()){
   let next=now;
   for(const v of s.villages)for(const qs of Object.values(v.queues))if(qs[0])next=Math.min(next,Math.max(s.last,qs[0].end));
   for(const m of [...s.missions,...s.convoys])next=Math.min(next,Math.max(s.last,m.end));
+ const diplomaticDue=diplomacyDue(s);if(Number.isFinite(diplomaticDue))next=Math.min(next,Math.max(s.last,diplomaticDue));
   if(autonomous&&automationActive(s))next=Math.min(next,Math.max(s.last,s.management.next));
   if(autonomous&&s.settings.ai)next=Math.min(next,Math.max(s.last,s.nextAI));
   if(autonomous&&neutralActive())next=Math.min(next,Math.max(s.last,s.nextNeutral));
-  levelsAndResources(s,next-s.last);s.last=next;
+  if(!setting(s,'diplomacyEnabled'))shiftDiplomacy(s,next-s.last);
+  levelsAndResources(s,next-s.last);s.last=next;diplomacyTurn(s,autonomous);
   for(const v of s.villages)for(const type of Object.keys(v.queues)){let qs=v.queues[type];while(qs.length&&qs[0].end<=s.last)complete(s,v,type,qs.shift());}
   const due=s.missions.filter(m=>m.end<=s.last);s.missions=s.missions.filter(m=>m.end>s.last);due.forEach(m=>resolveMission(s,m));
   const deliveries=s.convoys.filter(m=>m.end<=s.last);s.convoys=s.convoys.filter(m=>m.end>s.last);deliveries.forEach(m=>resolveConvoy(s,m));
@@ -881,7 +1117,7 @@ function validate(raw){
  s.reports=s.reports.filter(r=>r&&typeof r.title==='string'&&typeof r.text==='string').slice(0,120);s.logs=s.logs.filter(r=>r&&typeof r.text==='string').slice(0,200);
  if(!s.rules||typeof s.rules!=='object')s.rules={};
  s.territoryHistory=Array.isArray(s.territoryHistory)?s.territoryHistory.filter(e=>e&&typeof e.village==='string'&&Number.isInteger(e.x)&&e.x>=0&&e.x<WIDTH&&Number.isInteger(e.y)&&e.y>=0&&e.y<HEIGHT&&Object.hasOwn(OWNERS,e.owner)&&(e.previous===null||Object.hasOwn(OWNERS,e.previous))&&['conquest','admin','founding','spawn'].includes(e.kind)&&Number.isFinite(e.at)).slice(0,150).map(e=>({id:String(e.id||uid()),at:Math.min(s.last,Math.max(0,e.at)),village:e.village,name:String(e.name||'Aldeia').slice(0,50),x:e.x,y:e.y,previous:e.previous,owner:e.owner,kind:e.kind,source:String(e.source||'')})):[];
- seedSpecialVillages(s);initializeAI(s,true);initializeManagement(s);return s;
+ seedSpecialVillages(s);initializeAI(s,true);initializeManagement(s);initializeDiplomacy(s);return s;
 }
-root.OW={MANAGEMENT_FLAGS,MANAGEMENT_FIELDS,GROUP_COLORS,managementPlan,saveGroup,deleteGroup,updatePlan,pruneManagement,batchOrder,merchantTotal,merchantFree,merchantLoad,convoyCapacity,convoyTravel,convoySpeed,transferResources,convoyPosition,recallConvoy,finishConvoy,incomingCargo,automationActive,automationTurn,COMBAT_FLAGS,COMBAT_FIELDS,COMBAT_CLASSES,UNIT_COMBAT,TACTICS,validTactic,validSiegeTarget,defenseFactors,attackComposition,calculateBattle,battleInput,loyalty,MAP_FLAGS,MAP_FIELDS,REGIONS,SECTOR_SIZE,regionAt,territoryMap,influenceOf,territoryEvent,changeOwner,missionPosition,RIVALS,AI_PERSONALITIES,AI_FIELDS,AI_FLAGS,updateAIProfile,aiTurn,aiDefense,aiAttack,WORLD_DEFAULTS,WORLD_FIELDS,RULE_DEFAULTS,RULE_FIELDS,BONUSES,POINTS,BASE_INCOME,PRODUCERS,warehouseBase,bonusMultiplier,buildingProduction,grossProduction,protectedResources,missionAllowed,buildingPoints,setVillageKind,neutralTurn,seedSpecialVillages,normalizeSettings,updateSettings,rescaleQueues,advanceTime,populate,deleteReports,applyRules,RES,BUILD,TROOPS,TECH,TECH_MAX,OWNERS,KEYS,WIDTH,HEIGHT,PLAYER,int,dict,sum,clone,uid,village,fresh,lookup,own,current,ownerName,level,capacity,upkeep,production,canPay,pay,reqMet,reqText,buildingCost,trainingCost,researchCost,researchLimit,buildingTime,trainingTime,researchTime,points,log,report,enqueueBuild,enqueueTrain,enqueueResearch,cancel,complete,distance,travelTime,send,tick,trade,terrain,validate};
+root.OW={DIPLO_FLAGS,DIPLO_FIELDS,HOUSES,RELATIONS,DIPLO_COLORS,OFFER_KINDS,houseVillages,houseExists,housePoints,houseEmbassy,tribeOf,diplomacyPair,relation,canHostile,canSupport,diplomaticMissionAllowed,diplomacyBlockReason,setAffinity,setRelation,declareWar,endTreaty,createTribe,editTribe,addTribeMember,transferTribeLeadership,leaveTribe,dissolveTribe,offerName,offerEligible,offerScore,propose,answerOffer,cancelOffer,giftGold,diplomacyTurn,MANAGEMENT_FLAGS,MANAGEMENT_FIELDS,GROUP_COLORS,managementPlan,saveGroup,deleteGroup,updatePlan,pruneManagement,batchOrder,merchantTotal,merchantFree,merchantLoad,convoyCapacity,convoyTravel,convoySpeed,transferResources,convoyPosition,recallConvoy,finishConvoy,incomingCargo,automationActive,automationTurn,COMBAT_FLAGS,COMBAT_FIELDS,COMBAT_CLASSES,UNIT_COMBAT,TACTICS,validTactic,validSiegeTarget,defenseFactors,attackComposition,calculateBattle,battleInput,loyalty,MAP_FLAGS,MAP_FIELDS,REGIONS,SECTOR_SIZE,regionAt,territoryMap,influenceOf,territoryEvent,changeOwner,missionPosition,RIVALS,AI_PERSONALITIES,AI_FIELDS,AI_FLAGS,updateAIProfile,aiTurn,aiDefense,aiAttack,WORLD_DEFAULTS,WORLD_FIELDS,RULE_DEFAULTS,RULE_FIELDS,BONUSES,POINTS,BASE_INCOME,PRODUCERS,warehouseBase,bonusMultiplier,buildingProduction,grossProduction,protectedResources,missionAllowed,buildingPoints,setVillageKind,neutralTurn,seedSpecialVillages,normalizeSettings,updateSettings,rescaleQueues,advanceTime,populate,deleteReports,applyRules,RES,BUILD,TROOPS,TECH,TECH_MAX,OWNERS,KEYS,WIDTH,HEIGHT,PLAYER,int,dict,sum,clone,uid,village,fresh,lookup,own,current,ownerName,level,capacity,upkeep,production,canPay,pay,reqMet,reqText,buildingCost,trainingCost,researchCost,researchLimit,buildingTime,trainingTime,researchTime,points,log,report,enqueueBuild,enqueueTrain,enqueueResearch,cancel,complete,distance,travelTime,send,tick,trade,terrain,validate};
 })(typeof window!=='undefined'?window:globalThis);

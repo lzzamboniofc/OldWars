@@ -880,3 +880,74 @@ body.admin-mode .admin-top{border-color:#b2b8a9}
 @media(min-width:1191px) and (max-width:1449px){.kingdom-nav .nav-item{padding-inline:6px;font-size:12px;gap:3px}.kingdom-nav .nav-icon{font-size:17px;width:17px}.masthead-inner{gap:9px}}
 @media(max-width:950px){.realm-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.realm-resources{grid-template-columns:repeat(3,minmax(0,1fr))}.realm-resources>div{border-right:0}.realm-split,.automation-layout{grid-template-columns:minmax(0,1fr)}.realm-filters .field{flex:1 1 125px}.realm-route-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.realm-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.realm-metric{padding:9px}.realm-metric strong{font-size:22px}.realm-resources{grid-template-columns:repeat(2,minmax(0,1fr))}.realm-resources strong{font-size:15px}.realm-resources .resource-sprite{width:25px;height:25px}.realm-member-list,.realm-targets,[data-form="realm-support"] .realm-transfer-rows{grid-template-columns:minmax(0,1fr)}.realm-route{grid-template-columns:minmax(0,1fr)}.route-arrow{height:18px;transform:rotate(90deg)}.realm-convoy{gap:5px}.realm-convoy-icon{width:25px;height:25px;font-size:15px}.realm-convoy-end{max-width:90px}.realm-selection span{margin-left:0}.realm-master{padding:9px}.realm-master strong{font-size:14px}}
+
+/* v1.0 • Conselho de Auren */
+.diplo-council{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.diplo-house{padding:18px;overflow:hidden}
+.diplo-house-top{display:flex;align-items:center;gap:12px}
+.diplo-house-top>div{min-width:0;flex:1}
+.diplo-house-top h2{font-family:Georgia,serif;font-size:20px;margin:0 0 3px;color:var(--ink,#4c3822)}
+.diplo-house-top small,.tribe-inline small{color:#786749;display:block;font-size:11px}
+.diplo-house-crest,.tribe-shield{display:grid;place-content:center;justify-items:center;color:#f5dfb5;background:linear-gradient(150deg,#ffffff18,transparent 55%),var(--house,var(--tribe,#88652e));border:1px solid #684b2d;border-radius:4px 4px 14px 14px;box-shadow:inset 0 0 0 2px #e9d3a46e,0 2px 5px #432e2230;width:44px;height:53px;flex:none;font:32px Georgia,serif}
+.tribe-shield{width:38px;height:46px;font-size:21px;line-height:1}
+.tribe-shield b{font:700 9px system-ui;letter-spacing:.2px;margin-top:3px}
+.tribe-shield.large{width:94px;height:108px;font-size:54px;border-radius:7px 7px 32px 32px;box-shadow:inset 0 0 0 4px #e9d3a46e,0 3px 10px #432e2244}
+.tribe-shield.large b{font-size:14px;letter-spacing:1px;margin-top:6px}
+.tribe-tag{display:inline-block;padding:2px 4px;border:1px solid color-mix(in srgb,var(--tribe) 55%,#d8c69d);color:var(--tribe);background:#fff6de66;font:700 10px/1.2 system-ui;border-radius:3px;vertical-align:middle}
+.diplo-pill{display:inline-flex;align-items:center;gap:3px;border:1px solid color-mix(in srgb,var(--relation) 55%,#ddc79a);background:color-mix(in srgb,var(--relation) 11%,#f1e5c7);color:color-mix(in srgb,var(--relation) 78%,#322313);font-weight:700;font-size:11px;line-height:1.2;white-space:nowrap;padding:5px 8px;border-radius:4px}
+.diplo-house-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:17px 0 14px;background:#d2bc913c;border:1px solid #cbb78d;border-radius:4px}
+.diplo-house-stats>div{padding:11px;text-align:center;border-right:1px solid #cbb78d}
+.diplo-house-stats>div:last-child{border-right:0}
+.diplo-house-stats small,.tribe-banner-stat small{display:block;color:#776448;font-size:11px}
+.diplo-house-stats strong,.tribe-banner-stat strong{display:block;font:700 22px Georgia,serif;color:#4b3320;margin-top:3px;font-variant-numeric:tabular-nums}
+.diplo-affinity{margin-bottom:14px}
+.diplo-affinity>div:first-child{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px}
+.diplo-affinity small{display:block;margin-top:5px;color:#8c7857;font-size:10px}
+.diplo-meter{height:8px;background:#c6b38570;border:1px solid #bcaa86;border-radius:4px;position:relative;overflow:hidden}
+.diplo-meter i{display:block;height:100%;border-radius:3px}
+.diplo-meter b{height:100%;width:1px;background:#69573e;position:absolute;top:0;left:50%}
+.diplo-card-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.diplo-matrix td,.diplo-matrix th{white-space:nowrap;text-align:center}
+.diplo-matrix tbody th{text-align:left;color:#60472c}
+.diplo-embassy-note{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.diplo-embassy-note .building-sprite{width:46px;height:42px;flex:none}
+.diplo-embassy-note>span:not(.building-sprite){flex:1}
+.diplo-colors{display:flex;gap:8px;flex-wrap:wrap}
+.diplo-colors label{position:relative;cursor:pointer}
+.diplo-colors input{position:absolute;opacity:0;pointer-events:none}
+.diplo-colors label span{display:grid;place-items:center;background:var(--tribe);color:#f6e6c4;border:2px solid #caba9b;width:36px;height:39px;border-radius:4px 4px 12px 12px;font:26px Georgia,serif;box-shadow:inset 0 0 0 1px #ead5af70}
+.diplo-colors input:checked+span{outline:2px solid #6e4825;outline-offset:2px}
+.diplo-colors input:focus-visible+span{outline:3px solid #8a4927;outline-offset:3px}
+.tribe-banner{display:flex;align-items:center;gap:20px;padding:24px;background:linear-gradient(110deg,color-mix(in srgb,var(--tribe) 20%,#e8d5ab),#f3e7cb 75%);border-left:5px solid var(--tribe)}
+.tribe-banner h2{font:700 30px Georgia,serif;margin:3px 0;color:#442e1c}
+.tribe-banner p{margin:5px 0;color:#6d593f;max-width:580px;overflow-wrap:anywhere}
+.tribe-banner>div:nth-child(2){flex:1;min-width:0}
+.tribe-banner-stat{text-align:center;border-left:1px solid #c3ad81;padding-left:18px;min-width:125px}
+.tribe-banner-stat strong:nth-of-type(2){margin-top:10px}
+.tribe-inline{display:flex;align-items:center;gap:9px}
+.diplo-member,.diplo-offer,.diplo-history>div{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #cbba9870}
+.diplo-member:last-of-type,.diplo-offer:last-of-type,.diplo-history>div:last-child{border-bottom:0}
+.diplo-member>div,.diplo-offer-main{flex:1;min-width:0}
+.diplo-member small,.diplo-offer-main small{display:block;color:#7a694e;font-size:11px;margin-top:3px}
+.diplo-letter,.diplo-event-icon{width:32px;height:36px;display:grid;place-items:center;flex:none;border:1px solid #c8b388;border-radius:3px;background:linear-gradient(#f4e6c4,#dfc89a);color:#8e673a;font:23px Georgia,serif}
+.diplo-offer-actions{text-align:right}
+.diplo-offer-actions .actions{justify-content:flex-end;margin-top:4px}
+.diplo-history>div>span:nth-child(2){flex:1;font-size:13px}
+.diplo-history time{font-size:11px;color:#8b795b;white-space:nowrap}
+.diplo-admin-pairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.diplo-admin-pair,.diplo-admin-tribe{border:1px solid #bca77e;border-radius:4px;padding:12px;background:#e1cca638}
+.diplo-admin-pair .diplo-pill{align-self:flex-start}
+.diplo-admin-pair .form-grid{grid-template-columns:minmax(0,1.4fr) minmax(70px,.65fr)}
+.diplo-admin-tribe{margin-bottom:10px}
+.diplo-admin-members{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+.diplo-admin-members>span{display:flex;align-items:center;justify-content:space-between;font-size:12px}
+.diplo-add-member{display:flex;gap:5px;margin-bottom:8px}
+.diplo-add-member select{flex:1;min-width:0}
+.diplo-map-info{display:flex;gap:5px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:7px 0}
+.map-viewport.diplomatic .territory-cell{display:none}
+.map-viewport.diplomatic .tile.village-tile{box-shadow:inset 0 0 0 2px var(--owner);background-color:color-mix(in srgb,var(--owner) 25%,#c5bc8b)}
+.map-viewport.diplomatic .tile.village-tile .map-flag{background:var(--owner)}
+@media(min-width:1191px) and (max-width:1550px){.kingdom-nav{gap:3px}.kingdom-nav .nav-item{padding-inline:5px;font-size:11.5px;gap:3px}.kingdom-nav .nav-icon{font-size:16px;width:16px}.masthead-inner{gap:8px}}
+@media(max-width:950px){.diplo-council,.diplo-admin-pairs{grid-template-columns:minmax(0,1fr)}.diplo-house-top h2{font-size:19px}.tribe-banner{padding:15px;gap:13px}}
+@media(max-width:520px){.diplo-house{padding:12px}.diplo-house-top{flex-wrap:wrap;gap:7px}.diplo-house-top h2{font-size:17px}.diplo-house-top .diplo-pill{margin-left:49px}.diplo-house-stats>div{padding:8px 3px}.diplo-house-stats strong{font-size:18px}.diplo-embassy-note{flex-wrap:wrap}.tribe-banner{flex-wrap:wrap}.tribe-banner h2{font-size:23px}.tribe-banner-stat{border-left:0;border-top:1px solid #c3ad81;padding:9px 0 0;width:100%;display:grid;grid-template-columns:1fr 1fr;align-items:center}.tribe-banner-stat strong:nth-of-type(2){margin-top:0}.diplo-offer{flex-wrap:wrap}.diplo-offer-actions{width:100%;text-align:left;padding-left:42px}.diplo-offer-actions .actions{justify-content:flex-start}.diplo-history time{white-space:normal;max-width:65px}}
+.diplo-focused{outline:2px solid #947244;outline-offset:1px}
