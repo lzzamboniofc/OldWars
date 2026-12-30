@@ -1,4 +1,4 @@
-# OldWars — Crônicas de Auren | v0.7 offline
+# OldWars — Crônicas de Auren | v0.8 offline
 
 Jogo de estratégia medieval original para navegador, em português, com JavaScript puro, HTML e CSS. Não exige instalação, servidor, banco de dados ou internet.
 
@@ -106,3 +106,16 @@ Teste adicional: \`node tests/ai-strategy.test.js\` (filas e custos, perfis, mig
 - Mantém a chave de salvamento, coordenadas, aldeias, especializações, filas, regras e demais dados anteriores. O histórico territorial não é reconstruído retroativamente. O mapa mantém o tamanho anterior; a expansão ocorre por ocupação e aumento da influência.
 
 Teste adicional: `node tests/territory.test.js`.
+
+## v0.8 — Sala de guerra e combate estratégico
+
+- **Exército → Simulador de batalhas**, também acessível pelo alvo no mapa: teste ataque, saque e conquista, exércitos personalizados, tecnologias, ferreiro, hospital, torre, muralha, castelo, lealdade, formação, alvo de cerco e sorte. A cópia de dados de qualquer aldeia é uma ferramenta explícita de Admin, não uma espionagem. Usa o mesmo cálculo puro das batalhas reais, sem enviar tropas, pagar custos, avançar tempo ou salvar os dados do cenário. O resultado real pode variar se a situação ou as regras mudarem durante a viagem.
+- As 12 unidades agora têm uma classe de ataque (infantaria, distância, cavalaria ou cerco), função e defesa específica contra cada classe, ponderada pela parcela de poder ofensivo. Os valores efetivos aparecem em **Configurações → Combate** e no guia de tropas. A intensidade é ajustável (100% por padrão; 0% equivale à defesa base).
+- Formações: equilibrada (sem bônus), assalto (+15% ataque e +15% baixas próprias em vitória), cautelosa (−10% ataque e −20% baixas próprias em vitória), cerco (−8% ataque e +35% poder de cerco). A sorte aleatória é opcional (desligada por padrão; amplitude padrão ±10%). As regras em vigor são aplicadas na chegada; os rivais usam formação equilibrada.
+- A conquista de aldeias ocupadas exige reduzir a lealdade a zero. Cada comandante sobrevivente reduz 35 pontos por vitória, recuperados a 2 pontos por hora de simulação. Aldeias neutras continuam com conquista imediata por padrão (opção independente). Um comandante é consumido somente na mudança de proprietário e a lealdade reinicia em 100%. Tropas defensoras sobreviventes evacuam instantaneamente para outra aldeia da antiga casa, se existir; caso contrário são perdidas. Não passam ao novo dono. A defesa da última aldeia do jogador e as demais proteções da IA continuam valendo.
+- Catapultas e trebuchets podem selecionar um edifício para demolir após vitória em ataque ou conquista, se o cerco estiver ativado. Cada 10 pontos (1 por catapulta, 2 por trebuchet sobrevivente, com modificador da formação) remove um nível, até 5 níveis por padrão, preservando castelo nível 1. Aríetes e as demais armas também rompem muralhas. Saques não causam dano permanente. Filas do edifício danificado têm níveis-alvo ajustados para respeitar o nível atual, mantendo custo e prazo já pagos; armazéns danificados limitam os recursos à nova capacidade.
+- Relatórios apresentam poder, composição, formação, sorte, lealdade, danos, baixas, recuperação e sobreviventes por unidade. Relatórios antigos preservados continuam no formato anterior.
+- **Admin / Configurações → Combate:** todas as chaves, multiplicadores, intensidade da especialização, limites de sorte e cerco, perda e recuperação da lealdade. **Admin → Aldeias → Lealdade:** ajuste de 0 a 100% ou restauração imediata. As opções booleanas também estão em Regras da partida.
+- A chave do save continua a mesma. Aldeias anteriores iniciam o novo atributo em 100%, missões antigas mantêm tropas e prazos e recebem formação equilibrada; as novas regras valem para batalhas ainda não resolvidas.
+
+Testes adicionais: `node tests/combat.test.js` (especializações, formações, sorte, simulação e resolução, cerco, conquistas graduais, recuperação, evacuação, pausa, migração).

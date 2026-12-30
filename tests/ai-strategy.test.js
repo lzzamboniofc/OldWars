@@ -22,7 +22,7 @@ E.updateSettings(s,{ai:false});E.tick(s,m.end+1);assert.equal(s.villages.filter(
 E.updateSettings(s,{ai:true});E.aiTurn(s);assert(!s.missions.some(m=>m.type==='conquer'&&m.phase==='out'));assert.equal(s.aiStats.north.sent,1);
 E.updateSettings(s,{ai:false,aiPlayerConquest:false});a.troops.commander=2;a.troops.sword=500;E.send(s,a,home,{commander:1,sword:300},'conquer',true);m=s.missions.at(-1);E.tick(s,m.end+1);assert.equal(home.owner,'player');assert(s.aiHistory.some(e=>e.kind==='cancel'));
 E.updateSettings(s,{aiPlayerConquest:true,aiAttackPlayer:true,aiProtectLast:true});a.troops.commander=2;a.troops.sword=500;E.send(s,a,home,{commander:1,sword:300},'conquer',true);m=s.missions.find(m=>m.type==='conquer'&&m.phase==='out');E.tick(s,m.end+1);assert.equal(home.owner,'player');
-target.owner='player';E.setVillageKind(target,'auto');E.send(s,a,home,{commander:1,sword:100},'conquer',true);m=s.missions.find(m=>m.type==='conquer'&&m.phase==='out');E.tick(s,m.end+1);assert.equal(home.owner,'north');assert.equal(E.current(s).id,target.id);
+target.owner='player';E.setVillageKind(target,'auto');E.updateSettings(s,{loyaltyConquest:false});E.send(s,a,home,{commander:1,sword:100},'conquer',true);m=s.missions.find(m=>m.type==='conquer'&&m.phase==='out');E.tick(s,m.end+1);assert.equal(home.owner,'north');assert.equal(E.current(s).id,target.id);
 
 s=world();a=E.lookup(s,'a1');b=E.lookup(s,'b1');home=E.current(s);s.villages=[a,b,home];E.updateAIProfile(s,'east',{enabled:false});E.updateAIProfile(s,'north',{personality:'aggressive',aggression:200});
 E.updateSettings(s,{aiAttacks:true,aiAttackPlayer:false,aiChance:100,aiExpansion:false,aiTraining:0,aiSpying:true});a.troops.sword=1000;a.troops.scout=12;b.troops=E.dict(E.TROOPS);b.buildings.wall=0;
