@@ -538,3 +538,13 @@ body.admin-mode .admin-top{border-color:#b2b8a9}
 @media(max-width:520px){.reference-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.reference-stat strong{font-size:16px}.rules-heading,.rules-save{align-items:flex-start;flex-direction:column}.rules-save .btn{width:100%}.rules-field-grid{grid-template-columns:1fr}}
 .tile.kind-bonus .map-bookmark,.tile.kind-barbarian .map-bookmark{left:auto;right:2px;top:12px}
 @media(max-width:520px){.rules-heading .badge{align-self:flex-start}.guide-tabs .admin-tab{min-width:0}}
+
+/* Refine long descriptive cells and the selected village at narrow widths. */
+.guide-table td:last-child{white-space:normal;overflow-wrap:break-word}
+.reference-table td:nth-child(2),.reference-table:not(.troop-reference) td:nth-child(6),.reference-table td:last-child{white-space:normal;overflow-wrap:break-word;line-height:1.35}
+.reference-table td:nth-child(2){min-width:225px;max-width:320px}
+.reference-table:not(.troop-reference) td:nth-child(6){min-width:165px}
+.reference-table td.number,.guide-table td.number{white-space:nowrap}
+.map-target-top .target-title{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin:0}
+.map-target-top .target-title strong{overflow-wrap:break-word;line-height:1.1;margin:0}
+.map-target-top .target-title .badge{margin:1px 0 0;white-space:normal;max-width:100%;line-height:1.2}
