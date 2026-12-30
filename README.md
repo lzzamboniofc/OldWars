@@ -69,3 +69,13 @@ Em **Configurações → Informações do jogo**, consulte:
 - Regras de economia, missões, combate, ranking, filas e parâmetros atuais do mundo.
 
 As tabelas usam as definições e velocidades ativas do motor da partida; ajustes do administrador aparecem no catálogo. O guia sinaliza custos que excedem o armazém máximo com as configurações atuais. Não altera os limites nem o balanceamento existente. As Configurações foram reorganizadas em abas (perfil e backup, administração ao vivo e informações), mantendo o mesmo progresso local.
+
+## v0.4 — Terras especiais e regras configuráveis
+
+- O armazém mantém 3.000 unidades por recurso no nível 1; a curva progressiva chega a 1.000.000 no nível 30 (antes de multiplicadores e bônus). Custos de obras mantêm o crescimento original até o nível 15 e sobem 20% a cada nível posterior, para que o armazém máximo seja alcançável em jogo normal. Ordens antigas mantêm seus custos pagos e seus prazos.
+- **Configurações → Tabelas do jogo** mostra as 18 construções (função, níveis, pontos por nível e máximos, produção/efeito, requisitos), todas as tropas e pesquisas em tabelas. Clique no item para abrir o guia por nível. Produção por edifício é sua contribuição, sem renda base nem consumo.
+- Aldeias neutras existentes são identificadas como bárbaras, preservando nomes e dados. Uma migração única adiciona assentamentos em posições livres até completar dez bárbaras e uma especialização de cada um dos dez bônus, quando há espaço e quando ainda não existem. Não altera a propriedade nem a posição de aldeias atuais. Bônus permanecem após conquista, mas a evolução neutra termina.
+- **Configurações → Regras da partida** permite alternar o crescimento de bárbaras e bônus, especializações, surgimento de novas aldeias, missões, saque, mercado, proteção, consumo, cerco, hospital e IA. Padrões: uma evolução de edifício a cada 600 segundos por aldeia neutra, teto de 3.500/5.500 pontos de edifícios (bárbara/bônus), vantagem de 30%, surgimento automático desativado inicialmente. Alterações e avanço temporal respeitam a pausa. Evolução offline considera até 24 horas; missões bloqueadas em trânsito retornam. Desativar bônus de armazenamento pode limitar o estoque.
+- As aldeias especiais podem ser criadas/editadas pelo Admin e filtradas no mapa. Bônus de produção/armazenamento valem imediatamente; bônus de velocidades valem para novas ordens.
+
+Referência conceitual: documentação oficial do Tribal Wars sobre aldeias bárbaras e bônus; valores, arte, especializações e regras específicas foram definidos para OldWars.

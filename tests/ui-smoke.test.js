@@ -16,10 +16,13 @@ click({action:'select-building',key:'barracks'});assert(content().includes('Abri
 for(const [page,title] of [['build','Construções'],['military','Exército'],['research','Academia'],['market','Mercado'],['map','Mapa mundial'],['reports','Relatórios'],['ranking','Ranking'],['admin','Administração'],['settings','Configurações']]){click({page});assert(content().includes(title),page);}
 click({page:'settings'});click({action:'settings-tab',key:'world'});assert(content().includes('Configurações do mundo'));
 click({action:'settings-tab',key:'guide'});assert(content().includes('Informações do jogo'));assert(content().includes('Evolução por nível'));assert.equal((content().match(/data-action="guide-building"/g)||[]).length,18);assert(content().includes('Máx. 30'));
-click({action:'guide-building',key:'warehouse'});assert(content().includes('55.200 por recurso'));
+click({action:'guide-building',key:'warehouse'});assert(content().includes('1.000.000 por recurso'));
 click({action:'guide-tab',key:'troops'});assert(content().includes('Comparativo de tropas'));click({action:'guide-troop',key:'commander'});assert(content().includes('Obrigatório para conquistar'));
 click({action:'guide-tab',key:'tech'});assert(content().includes('Limite global'));click({action:'guide-tech',key:'logistics'});assert(content().includes('+100%'));
 click({action:'guide-tab',key:'rules'});assert(content().includes('Configurações vigentes'));assert(content().includes('1.728 campos'));click({action:'settings-tab',key:'world'});assert(content().includes('Administração ao vivo'));
+click({action:'settings-tab',key:'summary'});assert(content().includes('Todos os edifícios'));assert(content().includes('Todas as tropas'));assert(content().includes('Pts / nível'));assert.equal((content().match(/data-action="reference-build"/g)||[]).length,18);assert.equal((content().match(/data-action="reference-troop"/g)||[]).length,12);
+click({action:'reference-build',key:'farm'});assert(content().includes('Pontos (+ / total)'));assert(content().includes('produção atribuída'));
+click({action:'settings-tab',key:'rules'});assert(content().includes('Crescimento das aldeias bárbaras'));assert(content().includes('Salvar regras'));assert(content().includes('Especializações disponíveis'));assert(content().includes('name="allowConquer"'));
 click({page:'admin'});for(const [key,title] of [['world','Configurações do mundo'],['rules','Editar regras'],['missions','Todas as movimentações'],['logs','Histórico administrativo'],['backup','Progresso local'],['villages','Dados da aldeia']]){click({action:'admin-tab',key});assert(content().includes(title),key);}
 click({action:'fill-res'});let data=JSON.parse(mem['oldwars-world-v1']);assert.equal(data.villages[0].resources.wood,3000);
 click({action:'all-build',level:'10'});data=JSON.parse(mem['oldwars-world-v1']);assert.equal(data.villages[0].buildings.castle,10);
@@ -30,6 +33,6 @@ click({page:'admin'});click({action:'all-build',level:'10'});
 click({action:'add-troops',count:'100'});data=JSON.parse(mem['oldwars-world-v1']);assert.equal(data.villages[0].troops.spear,125);
 click({page:'build'});click({action:'build',key:'castle'}); // May exceed current stock; must remain operational regardless.
 assert(content().includes('Castelo'));
-click({page:'map'});assert.equal((content().match(/class="tile /g)||[]).length,1728);click({action:'map-filter',key:'rivals'});assert(content().includes('filtered'));click({action:'map-zoom',delta:'8'});assert(content().includes('--cell:57px'));click({action:'center-target',id:'home'});assert(content().includes('Abrir minha aldeia'));click({action:'select-target',id:'n2'});assert(content().includes('Ponte dos Corvos'));
+click({page:'map'});assert.equal((content().match(/class="tile /g)||[]).length,1728);assert(content().includes('kind-bonus'));assert(content().includes('kind-barbarian'));click({action:'map-filter',key:'bonus'});assert(content().includes('✦ Bônus'));click({action:'map-filter',key:'rivals'});assert(content().includes('filtered'));click({action:'map-zoom',delta:'8'});assert(content().includes('--cell:57px'));click({action:'center-target',id:'home'});assert(content().includes('Abrir minha aldeia'));click({action:'select-target',id:'n2'});assert(content().includes('Ponte dos Corvos'));
 click({action:'mission',id:'n2',type:'attack'});assert(doc.querySelector('#modal-content').innerHTML.includes('Confirmar ataque'));
 console.log('OK: renderização de todas as páginas, abas admin, recursos, níveis, tropas, mapa e modal de ataque.');

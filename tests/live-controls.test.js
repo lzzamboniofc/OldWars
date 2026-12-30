@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');require('../engine.js');const E=globa
 const old=E.fresh(Date.now()-1000);delete old.settings.researchSpeed;old.settings.buildSpeed=7;
 for(const k of Object.keys(E.WORLD_FIELDS))if(!['productionSpeed','buildSpeed','trainSpeed','travelSpeed'].includes(k))delete old.settings[k];
 const s=E.validate(old),v=E.current(s);E.applyRules(s);s.settings.ai=false;
-assert.equal(s.settings.researchSpeed,7);assert.equal(s.settings.buildQueue,3);assert.equal(s.villages.length,10);assert.equal(v.x,9);
+assert.equal(s.settings.researchSpeed,7);assert.equal(s.settings.buildQueue,3);assert.equal(s.villages.length,25);assert.equal(v.x,9);
 let p=E.production(v,s);E.updateSettings(s,{woodMultiplier:2,storageMultiplier:4,upkeepMultiplier:0,buildQueue:8,trainQueue:10});
 assert.equal(E.production(v,s).wood,p.wood*2);assert.equal(E.capacity(v,s),12000);assert.equal(E.upkeep(v,s),0);
 for(const k in v.resources)v.resources[k]=E.capacity(v,s);
@@ -22,8 +22,8 @@ const prior=v.queues.build[0].end;E.updateSettings(s,{buildSpeed:3},false);asser
 s.settings.paused=true;const base=s.last;E.advanceTime(s,3600000);assert.equal(s.last,base);assert.equal(s.settings.paused,true);assert.equal(v.queues.build.length,0);assert.equal(v.queues.train.length,0);assert.equal(v.queues.research.length,0);assert(s.reports.every(r=>r.at<=base));
 assert(s.reports.length>0);const n=s.reports.length,id=s.reports[0].id;assert.equal(E.deleteReports(s,[id]),1);assert.equal(s.reports.length,n-1);assert.equal(E.deleteReports(s),n-1);assert.equal(s.reports.length,0);
 const coords=s.villages.map(a=>[a.x,a.y]);const created=E.populate(s,35,'neutral',2);
-assert.equal(created.length,35);assert.equal(s.villages.length,45);assert.equal(new Set(s.villages.map(a=>a.x+','+a.y)).size,45);
-assert.deepEqual(s.villages.slice(0,10).map(a=>[a.x,a.y]),coords);
+assert.equal(created.length,35);assert.equal(s.villages.length,60);assert.equal(new Set(s.villages.map(a=>a.x+','+a.y)).size,60);
+assert.deepEqual(s.villages.slice(0,25).map(a=>[a.x,a.y]),coords);
 assert(created.every(a=>a.owner==='neutral'&&E.terrain(a.x,a.y)!=='water'));
 v.bookmarked=true;v.note='Alvo estratégico';const restored=E.validate(JSON.parse(JSON.stringify(s)));
 assert.equal(restored.villages[0].note,'Alvo estratégico');assert.equal(restored.villages[0].bookmarked,true);assert.equal(restored.settings.storageMultiplier,4);

@@ -7,7 +7,7 @@ for(const a of ['buildings-low','buildings-mid','buildings-high','buildings-epic
  const bytes=fs.readFileSync(f);assert.equal(bytes.toString('ascii',8,12),'WEBP');
  assert(css.includes('assets/'+a+'.webp'),'art not referenced '+a);
 }
-assert(html.includes('theme.css?v=031'));assert(app.includes("const STORE='oldwars-world-v1'"));
+assert(html.includes('theme.css?v=04'));assert(app.includes("const STORE='oldwars-world-v1'"));
 assert(app.includes("data-action=\"select-building\""));
 assert(app.includes("data-action=\"map-zoom\""));
 assert(app.includes("data-form=\"map-search\""));
