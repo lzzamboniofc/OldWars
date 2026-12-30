@@ -79,3 +79,19 @@ As tabelas usam as definições e velocidades ativas do motor da partida; ajuste
 - As aldeias especiais podem ser criadas/editadas pelo Admin e filtradas no mapa. Bônus de produção/armazenamento valem imediatamente; bônus de velocidades valem para novas ordens.
 
 Referência conceitual: documentação oficial do Tribal Wars sobre aldeias bárbaras e bônus; valores, arte, especializações e regras específicas foram definidos para OldWars.
+
+## v0.5 — Rivais estratégicos
+
+A inteligência artificial passa a usar os mesmos custos, requisitos, velocidades, filas e regras de batalha do jogador. Duas casas existentes recebem personalidades individuais (Vargan: expansionista; Brumaforte: agressiva). Há cinco perfis selecionáveis — agressivo, defensivo, econômico, expansionista e equilibrado — que influenciam prioridades de construção, composição militar, risco e frequência ofensiva.
+
+Em **Configurações → Rivais e IA** (também em **Admin → Rivais e IA**):
+- Escolha personalidade, intensidade ofensiva (0–200%) e controle automático por casa.
+- Altere intervalo de ação, chance base de ataque, quantidade por recrutamento, teto de níveis, raio, aldeias processadas por ciclo, limite de território, missões simultâneas e guarnição reservada.
+- Controle disputas, conquistas, ataques ao jogador, espionagem, pesquisas e reforços; as regras também estão disponíveis em **Regras da partida**.
+- Veja estatísticas e crônicas de até 120 acontecimentos recentes: conquistas, perdas, ataques, espionagens, resultados e reforços. O ranking exibe perfis e acontecimentos recentes. Atualize o painel manualmente para evitar perder campos ainda não salvos.
+
+Cada casa avalia até quatro aldeias por ciclo, em rodízio, com teto inicial de oito aldeias por casa e intervalo inicial de 1.800 s entre ordens de conquista. Ofensivas contra o jogador têm intervalo inicial de 900 s por casa e só uma ofensiva simultânea dos rivais pode estar a caminho. A conquista contra o jogador inicia desativada, e a proteção da última aldeia inicia ativada. Reduzir o teto de território não remove aldeias já conquistadas. Conquistas usam comandante e forças estimadas favoráveis; a IA mantém guarnição, prioriza alvos, tenta espionagem quando disponível e envia reforços quando pode chegar antes do ataque. Recrutamento respeita estoque e consumo previsto de alimento. A IA não altera tropas e níveis instantaneamente. O reconhecimento das forças inimigas é uma estimativa, não garantia de vitória.
+
+O save continua na mesma chave local; os novos perfis e estatísticas são inicializados sem substituir aldeias ou reaplicar inteligência estratégica ao tempo anterior à migração. Filas e missões já existentes continuam conforme regras vigentes. A simulação processa até 24 h de ações automáticas offline; em cenários extremos, um limite de eventos prioriza a conclusão de ordens já pagas. Tribos e diplomacia permanecem para a futura v0.6.
+
+Teste adicional: \`node tests/ai-strategy.test.js\` (filas e custos, perfis, migração, pausa, conquista, limites, proteção, espionagem, guerras, reforços e 24 horas offline).
