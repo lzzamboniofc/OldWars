@@ -64,7 +64,9 @@ const MAP_FLAGS={territoryInfluence:true,progressiveSpawn:true};
 const MAP_FIELDS={influenceRadius:[1,16,1],contestPercent:[0,60,1],frontierRadius:[1,16,1]};
 const COMBAT_FLAGS={combatSpecialization:true,battleTactics:true,battleLuck:false,loyaltyConquest:true,instantNeutralConquest:true,targetedSiege:true};
 const COMBAT_FIELDS={specializationPercent:[0,200,1],luckPercent:[0,50,1],loyaltyDamage:[1,100,1],loyaltyRecovery:[0,100],siegeMaxLevels:[1,20,1]};
-const RULE_DEFAULTS={...AI_FLAGS,...MAP_FLAGS,...COMBAT_FLAGS,barbarianGrowth:true,bonusGrowth:true,bonusEffects:true,autoSpawn:false,allowAttack:true,allowRaid:true,allowSpy:true,allowConquer:true,allowSupport:true,allowMarket:true,lootEnabled:true,siegeDamage:true,hospitalRecovery:true,hideoutProtection:true,troopUpkeep:true};
+const MANAGEMENT_FLAGS={resourceTransfers:true,transferMarketRequired:true,managementAutomation:false};
+const MANAGEMENT_FIELDS={merchantCapacity:[1,1000000,1],merchantsPerLevel:[1,100,1],merchantSpeed:[1,1000],managementInterval:[30,86400,1],managementMaxVillages:[1,100,1],managementTrainBatch:[1,100000,1]};
+const RULE_DEFAULTS={...AI_FLAGS,...MAP_FLAGS,...COMBAT_FLAGS,...MANAGEMENT_FLAGS,barbarianGrowth:true,bonusGrowth:true,bonusEffects:true,autoSpawn:false,allowAttack:true,allowRaid:true,allowSpy:true,allowConquer:true,allowSupport:true,allowMarket:true,lootEnabled:true,siegeDamage:true,hospitalRecovery:true,hideoutProtection:true,troopUpkeep:true};
 const RULE_FIELDS={neutralInterval:[60,86400,1],barbarianMaxPoints:[100,42000,1],bonusMaxPoints:[100,42000,1],bonusEffectPercent:[0,200],neutralSpawnCap:[1,1000,1],bonusSpawnChance:[0,100,1]};
 const POINTS={building:100,troop:3,tech:200};
 const KEYS=Object.keys(RES), WIDTH=48, HEIGHT=36, PLAYER='player',SECTOR_SIZE=12;
@@ -86,7 +88,7 @@ function applyRules(s){
     if(Array.isArray(r.cost)&&r.cost.length===5)defs[k].cost=r.cost.map(x=>int(x,0,100000000));
   }
 }
-const WORLD_DEFAULTS={world:'Terras de Auren',productionSpeed:5,buildSpeed:5,trainSpeed:5,researchSpeed:5,travelSpeed:10,ai:true,paused:false,aiAttacks:true,aiInterval:180,aiChance:28,aiTraining:5,aiMaxLevel:8,aiMaxVillages:8,aiActionsPerHouse:4,aiMaxMissions:3,aiRadius:18,aiGarrison:25,aiConquestCooldown:1800,aiPlayerCooldown:900,buildQueue:3,trainQueue:5,storageMultiplier:1,upkeepMultiplier:1,attackMultiplier:1,defenseMultiplier:1,lootMultiplier:1,woodMultiplier:1,stoneMultiplier:1,ironMultiplier:1,foodMultiplier:1,goldMultiplier:1,...RULE_DEFAULTS,neutralInterval:600,barbarianMaxPoints:3500,bonusMaxPoints:5500,bonusEffectPercent:30,neutralSpawnCap:60,bonusSpawnChance:20,influenceRadius:6,contestPercent:18,frontierRadius:5,specializationPercent:100,luckPercent:10,loyaltyDamage:35,loyaltyRecovery:2,siegeMaxLevels:5};
+const WORLD_DEFAULTS={world:'Terras de Auren',productionSpeed:5,buildSpeed:5,trainSpeed:5,researchSpeed:5,travelSpeed:10,ai:true,paused:false,aiAttacks:true,aiInterval:180,aiChance:28,aiTraining:5,aiMaxLevel:8,aiMaxVillages:8,aiActionsPerHouse:4,aiMaxMissions:3,aiRadius:18,aiGarrison:25,aiConquestCooldown:1800,aiPlayerCooldown:900,buildQueue:3,trainQueue:5,storageMultiplier:1,upkeepMultiplier:1,attackMultiplier:1,defenseMultiplier:1,lootMultiplier:1,woodMultiplier:1,stoneMultiplier:1,ironMultiplier:1,foodMultiplier:1,goldMultiplier:1,...RULE_DEFAULTS,neutralInterval:600,barbarianMaxPoints:3500,bonusMaxPoints:5500,bonusEffectPercent:30,neutralSpawnCap:60,bonusSpawnChance:20,influenceRadius:6,contestPercent:18,frontierRadius:5,specializationPercent:100,luckPercent:10,loyaltyDamage:35,loyaltyRecovery:2,siegeMaxLevels:5,merchantCapacity:1000,merchantsPerLevel:2,merchantSpeed:20,managementInterval:120,managementMaxVillages:20,managementTrainBatch:100};
 const WORLD_FIELDS={
  productionSpeed:[.1,1000],buildSpeed:[.1,1000],trainSpeed:[.1,1000],researchSpeed:[.1,1000],travelSpeed:[.1,1000],
  aiInterval:[30,86400,1],aiChance:[0,100,1],aiTraining:[0,10000,1],aiMaxLevel:[1,30,1],buildQueue:[1,30,1],trainQueue:[1,30,1],
@@ -96,7 +98,7 @@ const WORLD_FIELDS={
 function normalizeSettings(raw={}){
  const s={...WORLD_DEFAULTS,...raw};s.world=String(s.world||WORLD_DEFAULTS.world).slice(0,50);
  if(raw.researchSpeed==null&&raw.buildSpeed!=null)s.researchSpeed=raw.buildSpeed;
- for(const [k,[min,max,whole]] of Object.entries({...WORLD_FIELDS,...RULE_FIELDS,...AI_FIELDS,...MAP_FIELDS,...COMBAT_FIELDS})){
+ for(const [k,[min,max,whole]] of Object.entries({...WORLD_FIELDS,...RULE_FIELDS,...AI_FIELDS,...MAP_FIELDS,...COMBAT_FIELDS,...MANAGEMENT_FIELDS})){
   let n=Number(s[k]);if(s[k]==null||!Number.isFinite(n))n=WORLD_DEFAULTS[k];s[k]=Math.max(min,Math.min(max,whole?Math.trunc(n):n));
  }
  for(const k of ['ai','paused','aiAttacks',...Object.keys(RULE_DEFAULTS)])s[k]=!!s[k];
@@ -110,8 +112,8 @@ function rescaleQueues(s,previous){
    const remain=Math.max(1,q.end-Math.max(q.start,s.last));q.start=start;q.end=start+Math.max(1,Math.ceil(remain*ratio));start=q.end;
   }
  }
- const ratio=previous.travelSpeed/s.settings.travelSpeed;if(ratio!==1)for(const m of s.missions){
-  const remaining=Math.max(1,m.end-s.last);m.start=s.last-Math.round(Math.max(0,s.last-m.start)*ratio);m.end=s.last+Math.max(1,Math.round(remaining*ratio));m.travel=Math.max(3000,Math.round(m.travel*ratio));
+ const ratio=previous.travelSpeed/s.settings.travelSpeed;if(ratio!==1)for(const m of [...s.missions,...(s.convoys||[])]){
+  const remaining=Math.max(1,m.end-s.last);m.start=s.last-Math.round(Math.max(0,s.last-m.start)*ratio);m.end=s.last+Math.max(1,Math.round(remaining*ratio));m.travel=Math.max(3000,Math.round(m.travel*ratio));if(m.type==='transport')m.speed/=ratio;
  }
 }
 function updateSettings(s,overrides,retime=false){
@@ -119,6 +121,7 @@ function updateSettings(s,overrides,retime=false){
  if(retime)rescaleQueues(s,previous);
  if(previous.aiInterval!==s.settings.aiInterval||previous.ai!==s.settings.ai)s.nextAI=s.last+s.settings.aiInterval*1000;
  if(previous.neutralInterval!==s.settings.neutralInterval||['barbarianGrowth','bonusGrowth','autoSpawn'].some(k=>previous[k]!==s.settings[k]))s.nextNeutral=s.last+s.settings.neutralInterval*1000;
+ if(s.management&&(previous.managementInterval!==s.settings.managementInterval||previous.managementAutomation!==s.settings.managementAutomation))s.management.next=s.last+s.settings.managementInterval*1000;
  for(const v of s.villages)for(const k of KEYS)v.resources[k]=Math.min(capacity(v,s),Math.max(0,v.resources[k]));
  return s.settings;
 }
@@ -128,7 +131,8 @@ function advanceTime(s,ms){
  const offset=s.last-base;
  for(const e of s.territoryHistory||[])e.at=Math.min(base,e.at);
  for(const v of s.villages)for(const qs of Object.values(v.queues))for(const q of qs){q.start-=offset;q.end-=offset;}
- for(const m of s.missions){m.start-=offset;m.end-=offset;}
+ for(const m of [...s.missions,...(s.convoys||[])]){m.start-=offset;m.end-=offset;}
+ if(s.management){s.management.next-=offset;for(const e of s.management.history)e.at=Math.min(base,e.at);for(const p of Object.values(s.management.plans))p.lastAt=Math.min(base,p.lastAt);}
  for(const r of s.reports)if(!known.has(r.id))r.at=base;
  for(const h of s.aiHistory||[])h.at=Math.min(base,h.at);
  for(const data of Object.values(s.aiIntel||{}))for(const intel of Object.values(data))intel.at=Math.max(0,intel.at-offset);
@@ -144,7 +148,7 @@ function village(id,name,x,y,owner=PLAYER,lv=1){
 function fresh(now=Date.now()){
  const vs=[village('home','Valedoferro',9,7),village('n1','Bosque Cinzento',7,6,'neutral',1),village('n2','Ponte dos Corvos',12,8,'neutral',1),village('n3','Vila de Pedra',4,10,'neutral',2),village('n4','Vales do Sul',14,12,'neutral',2),village('n5','Carvalhal',10,3,'neutral',1),village('a1','Forte Vargan',3,3,'north',3),village('a2','Vigia do Norte',5,5,'north',2),village('b1','Brumaforte',15,4,'east',3),village('b2','Campos de Arven',15,8,'east',2)];
  for(const v of vs.filter(v=>v.owner==='neutral')){v.troops.spear=Math.floor(v.troops.spear*.35);v.troops.sword=Math.floor(v.troops.sword*.25);v.troops.archer=0;v.buildings.wall=0;}
- const s={version:1,rules:{},profile:{name:'Lorde Lucas',house:'Casa Valedoferro'},settings:normalizeSettings(),villages:vs,selected:'home',missions:[],reports:[],logs:[],last:now,nextAI:now+180000,nextNeutral:now+600000,neutralRevision:0,specialSeeded:false,territoryHistory:[]};seedSpecialVillages(s);initializeAI(s);return s;
+ const s={version:1,rules:{},profile:{name:'Lorde Lucas',house:'Casa Valedoferro'},settings:normalizeSettings(),villages:vs,selected:'home',missions:[],reports:[],logs:[],last:now,nextAI:now+180000,nextNeutral:now+600000,neutralRevision:0,specialSeeded:false,territoryHistory:[]};seedSpecialVillages(s);initializeAI(s);initializeManagement(s);return s;
 }
 const lookup=(s,id)=>s.villages.find(v=>v.id===id);
 const own=(s)=>s.villages.filter(v=>v.owner===PLAYER);
@@ -518,24 +522,201 @@ function aiTurn(s){
  }
  s.aiRevision++;
 }
+// Realm management: groups, ordinary paid orders, and travelling resource convoys.
+const GROUP_COLORS=['#a77b36','#587f9e','#648551','#a05b4b','#87669b','#669b91','#a88c65','#8a8982'];
+const RESOURCE_LIMIT=1000000000;
+function defaultPlan(){return {enabled:false,buildEnabled:true,trainEnabled:false,shipEnabled:false,reserve:300,buildTargets:dict(BUILD),trainTargets:dict(TROOPS),shipTo:'',shipResource:'all',shipThreshold:1000,shipBatch:1000,lastStatus:'Sem execução',lastAt:0};}
+function normalizePlan(s,p={}){
+ const d=defaultPlan(),o={...d,...p};
+ for(const k of ['enabled','buildEnabled','trainEnabled','shipEnabled'])o[k]=!!o[k];
+ o.reserve=int(o.reserve,0,RESOURCE_LIMIT);o.shipThreshold=int(o.shipThreshold,0,RESOURCE_LIMIT);o.shipBatch=int(o.shipBatch,1,RESOURCE_LIMIT);
+ o.buildTargets=Object.fromEntries(Object.entries(BUILD).map(([k,b])=>[k,int(p.buildTargets?.[k],0,b.max)]));
+ o.trainTargets=Object.fromEntries(Object.keys(TROOPS).map(k=>[k,int(p.trainTargets?.[k],0,100000000)]));
+ o.shipTo=typeof o.shipTo==='string'&&own(s).some(v=>v.id===o.shipTo)?o.shipTo:'';
+ o.shipResource=KEYS.includes(o.shipResource)?o.shipResource:'all';
+ o.lastStatus=String(o.lastStatus||'Sem execução').slice(0,300);o.lastAt=int(o.lastAt,0,Math.max(0,s.last));return o;
+}
+const managementPlan=(s,id)=>s.management?.plans?.[id]||defaultPlan();
+function initializeManagement(s){
+ const raw=s.management&&typeof s.management==='object'?s.management:{},ids=new Set(own(s).map(v=>v.id)),seen=new Set();
+ const groups=(Array.isArray(raw.groups)?raw.groups:[]).filter(g=>g&&typeof g.id==='string'&&!seen.has(g.id)&&seen.add(g.id)).slice(0,50).map(g=>({id:g.id,name:String(g.name||'Grupo').trim().slice(0,40)||'Grupo',color:GROUP_COLORS.includes(g.color)?g.color:GROUP_COLORS[0],villages:[...new Set(Array.isArray(g.villages)?g.villages.filter(id=>ids.has(id)):[])]}));
+ const plans=Object.fromEntries(Object.entries(raw.plans||{}).filter(([id,p])=>ids.has(id)&&p&&typeof p==='object').map(([id,p])=>[id,normalizePlan(s,p)]));
+ const history=(Array.isArray(raw.history)?raw.history:[]).filter(e=>e&&typeof e.text==='string'&&Number.isFinite(e.at)).slice(0,150).map(e=>({id:String(e.id||uid()),kind:String(e.kind||'order').slice(0,24),text:e.text.slice(0,400),village:String(e.village||''),at:Math.max(0,Math.min(s.last,e.at))}));
+ const next=Number.isFinite(raw.next)&&raw.next>=0?raw.next:s.last+setting(s,'managementInterval')*1000;
+ s.management={groups,plans,history,next,cursor:int(raw.cursor,0,1e9),revision:int(raw.revision,0,1e9)};
+ const convoyIds=new Set();
+ s.convoys=(Array.isArray(s.convoys)?s.convoys:[]).filter(m=>m&&typeof m.id==='string'&&!convoyIds.has(m.id)&&convoyIds.add(m.id)&&typeof m.from==='string'&&typeof m.to==='string'&&['out','return'].includes(m.phase)&&Number.isFinite(m.start)&&Number.isFinite(m.end)&&m.start>=0&&m.end>=m.start&&Number.isFinite(m.speed)&&m.speed>0&&m.cargo&&m.origin&&m.destination&&[m.origin,m.destination].every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<WIDTH&&p.y>=0&&p.y<HEIGHT)).slice(0,5000).map(m=>({
+  id:m.id,type:'transport',owner:PLAYER,from:m.from,to:m.to,phase:m.phase,returnTo:typeof m.returnTo==='string'?m.returnTo:'',origin:{id:String(m.origin.id||m.from),name:String(m.origin.name||'Origem').slice(0,60),x:m.origin.x,y:m.origin.y},destination:{id:String(m.destination.id||m.to),name:String(m.destination.name||'Destino').slice(0,60),x:m.destination.x,y:m.destination.y},
+  cargo:Object.fromEntries(KEYS.map(k=>[k,int(m.cargo[k],0,RESOURCE_LIMIT)])),merchants:int(m.merchants,1,2000),speed:Math.max(.0001,Math.min(1e9,m.speed)),start:m.start,end:m.end,travel:Math.max(1,int(m.travel??(m.end-m.start),1,1e12)),automatic:!!m.automatic
+ }));
+}
+function managementEvent(s,kind,text,village=''){
+ const g=s.management;if(!g)return;
+ g.history.unshift({id:uid(),kind,text:String(text).slice(0,400),village,at:s.last});g.history=g.history.slice(0,150);g.revision++;
+}
+function pruneManagement(s){
+ if(!s.management)return;
+ const ids=new Set(own(s).map(v=>v.id)),g=s.management;
+ for(const group of g.groups)group.villages=group.villages.filter(id=>ids.has(id));
+ for(const id of Object.keys(g.plans))if(!ids.has(id))delete g.plans[id];else if(g.plans[id].shipTo&&!ids.has(g.plans[id].shipTo))g.plans[id].shipTo='';
+ g.revision++;
+}
+function saveGroup(s,id,name,color,villages){
+ name=String(name||'').trim().slice(0,40);if(!name)throw Error('Informe o nome do grupo.');
+ const g=s.management.groups,old=g.find(x=>x.id===id);if(id&&!old)throw Error('Grupo não encontrado.');
+ if(g.some(x=>x.id!==id&&x.name.toLocaleLowerCase('pt-BR')===name.toLocaleLowerCase('pt-BR')))throw Error('Já existe um grupo com esse nome.');
+ if(!old&&g.length>=50)throw Error('Limite de 50 grupos.');
+ const valid=new Set(own(s).map(v=>v.id)),members=[...new Set((Array.isArray(villages)?villages:[]).filter(x=>valid.has(x)))];
+ const group={id:old?.id||uid(),name,color:GROUP_COLORS.includes(color)?color:GROUP_COLORS[0],villages:members};
+ if(old)Object.assign(old,group);else g.push(group);
+ managementEvent(s,'group','Grupo '+name+' salvo: '+members.length+' aldeia(s).');return group;
+}
+function deleteGroup(s,id){const group=s.management.groups.find(g=>g.id===id);if(!group)return;s.management.groups=s.management.groups.filter(g=>g.id!==id);managementEvent(s,'group','Grupo '+group.name+' removido; aldeias preservadas.');}
+function updatePlan(s,id,patch){
+ const v=lookup(s,id);ensurePlayer(v);
+ const o=normalizePlan(s,{...managementPlan(s,id),...patch});
+ if(o.shipTo===id)o.shipTo='';if(o.shipEnabled&&!o.shipTo)throw Error('Escolha outra aldeia para receber os excedentes.');
+ o.lastStatus='Plano atualizado';o.lastAt=s.last;s.management.plans[id]=o;
+ managementEvent(s,'plan','Plano de '+v.name+' '+(o.enabled?'habilitado':'desativado')+'.',id);return o;
+}
+function batchOrder(s,ids,type,key,count=1){
+ const defs=type==='build'?BUILD:type==='train'?TROOPS:type==='research'?TECH:null;
+ if(!defs||!Object.hasOwn(defs,key))throw Error('Ordem inválida.');
+ if(type==='train'&&(!Number.isInteger(+count)||+count<1||+count>100000))throw Error('Quantidade entre 1 e 100.000.');
+ const rows=[];for(const id of [...new Set(ids)]){
+  const v=lookup(s,id);if(!v||v.owner!==PLAYER)continue;
+  try{if(type==='build')enqueueBuild(s,v,key);else if(type==='train')enqueueTrain(s,v,key,+count);else enqueueResearch(s,v,key);
+   rows.push({id,name:v.name,ok:true,message:'Ordem adicionada à fila'});
+  }catch(err){rows.push({id,name:v.name,ok:false,message:String(err.message||'Ordem indisponível')});}
+ }
+ if(!rows.length)throw Error('Selecione ao menos uma aldeia própria.');
+ const ok=rows.filter(r=>r.ok).length;managementEvent(s,'batch',defs[key].name+' · '+ok+' de '+rows.length+' aldeia(s) receberam a ordem.');return rows;
+}
+function merchantTotal(s,v){
+ if(!v||v.owner!==PLAYER)return 0;
+ const n=level(v,'market');return (n||(!setting(s,'transferMarketRequired')?1:0))*setting(s,'merchantsPerLevel');
+}
+function merchantFree(s,v){return Math.max(0,merchantTotal(s,v)-(s.convoys||[]).filter(m=>m.from===v?.id).reduce((n,m)=>n+m.merchants,0));}
+const merchantLoad=s=>setting(s,'merchantCapacity');
+function convoyCapacity(s,v){return merchantFree(s,v)*merchantLoad(s);}
+function convoySpeed(s,v){return setting(s,'merchantSpeed')*setting(s,'travelSpeed')*(1+(v.tech.logistics||0)*.1);}
+function convoyTravel(s,a,b,speed){return Math.max(3000,Math.round(distance(a,b)*3600000/Math.max(.0001,speed)));}
+function point(v){return {id:v.id,name:v.name,x:v.x,y:v.y};}
+function transferResources(s,from,to,raw,automatic=false){
+ ensurePlayer(from);ensurePlayer(to);
+ if(!setting(s,'resourceTransfers'))throw Error('Transferências de recursos desativadas nas regras.');
+ if(from.id===to.id)throw Error('Escolha duas aldeias diferentes.');
+ if(!merchantTotal(s,from))throw Error('Construa um Mercado na origem.');
+ const cargo=Object.fromEntries(KEYS.map(k=>[k,int(raw?.[k],0,RESOURCE_LIMIT)])),n=sum(cargo);
+ if(!n)throw Error('Informe ao menos um recurso.');
+ if(n>convoyCapacity(s,from))throw Error('Capacidade dos mercadores insuficiente.');
+ if(!canPay(from,cargo))throw Error('Recursos insuficientes na origem.');
+ if(s.convoys.length>=5000)throw Error('Limite de comboios ativos atingido.');
+ const speed=convoySpeed(s,from),travel=convoyTravel(s,from,to,speed),merchants=Math.ceil(n/merchantLoad(s));
+ pay(from,cargo);
+ const m={id:uid(),type:'transport',owner:PLAYER,from:from.id,to:to.id,phase:'out',returnTo:'',origin:point(from),destination:point(to),cargo,merchants,speed,start:s.last,end:s.last+travel,travel,automatic};
+ s.convoys.push(m);managementEvent(s,automatic?'auto-ship':'ship',(automatic?'Envio automático':'Comboio enviado')+' · '+from.name+' → '+to.name+' · '+n+' recursos.',from.id);return m;
+}
+function convoyPosition(s,m){
+ const fraction=Math.max(0,Math.min(1,(s.last-m.start)/Math.max(1,m.end-m.start))),a=m.origin,b=m.destination;
+ return {origin:a,destination:b,fraction,x:a.x+(b.x-a.x)*fraction,y:a.y+(b.y-a.y)*fraction};
+}
+function closestOwned(s,p,preferred=''){return own(s).find(v=>v.id===preferred)||own(s).sort((a,b)=>distance(a,p)-distance(b,p))[0];}
+function startConvoyReturn(s,m,origin){
+ const home=closestOwned(s,origin,m.from);
+ if(!home){managementEvent(s,'lost','Comboio sem aldeia de retorno: '+sum(m.cargo)+' recursos perdidos.',m.from);report(s,'Comboio perdido','Não há aldeia própria para receber a carga de retorno.','transport');return;}
+ const travel=convoyTravel(s,origin,home,m.speed);
+ s.convoys.push({...m,phase:'return',returnTo:home.id,origin:{...origin},destination:point(home),start:s.last,end:s.last+travel,travel});
+}
+function storeCargo(s,v,cargo){
+ const delivered=dict(RES),remaining=dict(RES),cap=capacity(v,s);
+ for(const k of KEYS){delivered[k]=Math.min(cargo[k],Math.max(0,Math.floor(cap-v.resources[k])));remaining[k]=cargo[k]-delivered[k];v.resources[k]+=delivered[k];}
+ return {delivered,remaining};
+}
+function resolveConvoy(s,m){
+ if(m.phase==='out'){
+  const to=lookup(s,m.to);let delivered=dict(RES);
+  if(setting(s,'resourceTransfers')&&to?.owner===PLAYER){const r=storeCargo(s,to,m.cargo);delivered=r.delivered;m.cargo=r.remaining;
+   managementEvent(s,'delivery','Entrega em '+to.name+': '+sum(delivered)+' recursos; '+sum(m.cargo)+' em retorno.',m.to);
+   report(s,'Comboio chegou',to.name+' recebeu '+sum(delivered)+' recursos.'+(sum(m.cargo)?' Excedente em retorno.':''),'transport',{resources:delivered,returning:clone(m.cargo)});
+  }else{managementEvent(s,'recall','Entrega cancelada: destino indisponível ou transferências desativadas.',m.from);report(s,'Comboio retornando','O destino não pertence mais à sua casa ou a regra de transferência foi desativada.','transport');}
+  startConvoyReturn(s,m,m.destination);return;
+ }
+ const home=closestOwned(s,m.destination,m.returnTo||m.from);
+ if(!home){managementEvent(s,'lost','Sem destino próprio: '+sum(m.cargo)+' recursos perdidos.',m.from);report(s,'Comboio perdido','Não há aldeia própria para receber a carga.','transport');return;}
+ const {delivered,remaining}=storeCargo(s,home,m.cargo);
+ managementEvent(s,'return','Mercadores retornaram a '+home.name+' · '+sum(delivered)+' recursos devolvidos'+(sum(remaining)?'; '+sum(remaining)+' sem espaço e perdidos.':'.'),home.id);
+ if(sum(m.cargo))report(s,'Mercadores retornaram',home.name+' recebeu '+sum(delivered)+' recursos devolvidos.'+(sum(remaining)?' '+sum(remaining)+' recursos excedentes não couberam no estoque.':''),'transport',{resources:delivered,lost:remaining});
+}
+function recallConvoy(s,id){
+ const m=s.convoys.find(x=>x.id===id&&x.phase==='out');if(!m)throw Error('Comboio de ida não encontrado.');
+ const p=convoyPosition(s,m);s.convoys=s.convoys.filter(x=>x.id!==id);
+ startConvoyReturn(s,m,{id:m.to,name:'Retorno da rota',x:p.x,y:p.y});
+ managementEvent(s,'recall','Comboio recolhido: '+sum(m.cargo)+' recursos em retorno.',m.from);
+}
+function finishConvoy(s,id){const m=s.convoys.find(x=>x.id===id);if(!m)throw Error('Comboio não encontrado.');s.convoys=s.convoys.filter(x=>x.id!==id);resolveConvoy(s,m);}
+function incomingCargo(s,id,k){return (s.convoys||[]).filter(m=>m.phase==='out'&&m.to===id).reduce((n,m)=>n+m.cargo[k],0);}
+function automationActive(s){return setting(s,'managementAutomation')&&Object.values(s.management?.plans||{}).some(p=>p.enabled);}
+function automationTurn(s){
+ if(!automationActive(s))return;
+ const g=s.management,vs=own(s).filter(v=>g.plans[v.id]?.enabled);if(!vs.length)return;
+ const count=Math.min(vs.length,setting(s,'managementMaxVillages')),cursor=g.cursor%vs.length;
+ for(let i=0;i<count;i++){
+  const v=vs[(cursor+i)%vs.length],p=g.plans[v.id],notes=[],affordable=c=>KEYS.every(k=>v.resources[k]+1e-7>=c[k]+p.reserve||c[k]===0);
+  if(p.buildEnabled&&v.queues.build.length<setting(s,'buildQueue')){
+   for(const [k,target] of Object.entries(p.buildTargets)){
+    const next=level(v,k)+1+v.queues.build.filter(q=>q.key===k).length;
+    if(next>target||!reqMet(v,BUILD[k].req)||!affordable(buildingCost(v,k,next)))continue;
+    enqueueBuild(s,v,k);notes.push(BUILD[k].name+' nível '+next+' enfileirado');managementEvent(s,'auto-build',v.name+' · '+notes.at(-1)+'.',v.id);break;
+   }
+  }
+  if(p.trainEnabled&&v.queues.train.length<setting(s,'trainQueue')){
+   for(const [k,target] of Object.entries(p.trainTargets)){
+    const need=target-v.troops[k]-v.queues.train.filter(q=>q.key===k).reduce((n,q)=>n+q.count,0);if(need<1||!reqMet(v,TROOPS[k].req))continue;
+    let n=Math.min(need,setting(s,'managementTrainBatch'),...KEYS.map((r,i)=>TROOPS[k].cost[i]?Math.floor(Math.max(0,v.resources[r]-p.reserve)/TROOPS[k].cost[i]):100000));
+    if(setting(s,'troopUpkeep')&&TROOPS[k].food>0){
+     const pending=v.queues.train.reduce((a,q)=>a+q.count*TROOPS[q.key].food,0),factor=.25*setting(s,'upkeepMultiplier')*setting(s,'productionSpeed');
+     if(factor>0)n=Math.min(n,Math.floor(Math.max(0,production(v,s).food-pending*factor)/(TROOPS[k].food*factor)));
+    }
+    if(n<1)continue;enqueueTrain(s,v,k,n);notes.push(n+' × '+TROOPS[k].name+' enfileirados');managementEvent(s,'auto-train',v.name+' · '+notes.at(-1)+'.',v.id);break;
+   }
+  }
+  if(p.shipEnabled&&setting(s,'resourceTransfers')&&p.shipTo!==v.id&&lookup(s,p.shipTo)?.owner===PLAYER){
+   const to=lookup(s,p.shipTo),cargo=dict(RES),keep=Math.max(p.reserve,p.shipThreshold);let space=Math.min(p.shipBatch,convoyCapacity(s,v));
+   for(const k of KEYS){if(space<1||p.shipResource!=='all'&&p.shipResource!==k)continue;
+    const surplus=Math.max(0,Math.floor(v.resources[k]-keep)),room=Math.max(0,Math.floor(capacity(to,s)-to.resources[k]-incomingCargo(s,to.id,k)));
+    cargo[k]=Math.min(surplus,room,space);space-=cargo[k];
+   }
+   if(sum(cargo)>0){try{transferResources(s,v,to,cargo,true);notes.push(sum(cargo)+' recursos enviados');}catch{/* No cargo was debited on validation failure. */}}
+  }
+  p.lastStatus=notes.join(' · ')||'Aguardando recursos, requisitos, espaço ou metas';p.lastAt=s.last;
+ }
+ g.cursor=(cursor+count)%vs.length;g.revision++;
+}
+
 function tick(s,now=Date.now()){
  if(!Number.isFinite(now)||now<=s.last)return;
- if(s.settings.paused){const dt=now-s.last;for(const v of s.villages)for(const qs of Object.values(v.queues))for(const q of qs){q.start+=dt;q.end+=dt;}for(const m of s.missions){m.start+=dt;m.end+=dt;}s.nextAI+=dt;s.nextNeutral+=dt;for(const a of Object.values(s.aiStats||{}))for(const k of ['lastConquestOrder','lastPlayerAttack'])if(a[k])a[k]+=dt;for(const data of Object.values(s.aiIntel||{}))for(const i of Object.values(data))i.at+=dt;s.last=now;return;}
+ if(s.settings.paused){const dt=now-s.last;for(const v of s.villages)for(const qs of Object.values(v.queues))for(const q of qs){q.start+=dt;q.end+=dt;}for(const m of [...s.missions,...(s.convoys||[])]){m.start+=dt;m.end+=dt;}if(s.management)s.management.next+=dt;s.nextAI+=dt;s.nextNeutral+=dt;for(const a of Object.values(s.aiStats||{}))for(const k of ['lastConquestOrder','lastPlayerAttack'])if(a[k])a[k]+=dt;for(const data of Object.values(s.aiIntel||{}))for(const i of Object.values(data))i.at+=dt;s.last=now;return;}
  // Limit AI catch-up to the last 24h, but apply all production and pending events chronologically.
  if(s.nextAI<now-86400000)s.nextAI=now-86400000;
  if(!Number.isFinite(s.nextNeutral))s.nextNeutral=s.last+setting(s,'neutralInterval')*1000;if(s.nextNeutral<now-86400000)s.nextNeutral=now-86400000;
+ if(s.management.next<now-86400000)s.management.next=now-86400000;
  const neutralActive=()=>setting(s,'barbarianGrowth')||setting(s,'bonusGrowth')||setting(s,'autoSpawn');
  let guard=0;
  while(s.last<now){
   const autonomous=guard++<25000;
   let next=now;
   for(const v of s.villages)for(const qs of Object.values(v.queues))if(qs[0])next=Math.min(next,Math.max(s.last,qs[0].end));
-  for(const m of s.missions)next=Math.min(next,Math.max(s.last,m.end));
+  for(const m of [...s.missions,...s.convoys])next=Math.min(next,Math.max(s.last,m.end));
+  if(autonomous&&automationActive(s))next=Math.min(next,Math.max(s.last,s.management.next));
   if(autonomous&&s.settings.ai)next=Math.min(next,Math.max(s.last,s.nextAI));
   if(autonomous&&neutralActive())next=Math.min(next,Math.max(s.last,s.nextNeutral));
   levelsAndResources(s,next-s.last);s.last=next;
   for(const v of s.villages)for(const type of Object.keys(v.queues)){let qs=v.queues[type];while(qs.length&&qs[0].end<=s.last)complete(s,v,type,qs.shift());}
   const due=s.missions.filter(m=>m.end<=s.last);s.missions=s.missions.filter(m=>m.end>s.last);due.forEach(m=>resolveMission(s,m));
+  const deliveries=s.convoys.filter(m=>m.end<=s.last);s.convoys=s.convoys.filter(m=>m.end>s.last);deliveries.forEach(m=>resolveConvoy(s,m));
+  if(autonomous&&automationActive(s)&&s.management.next<=s.last){automationTurn(s);s.management.next=s.last+setting(s,'managementInterval')*1000;}
+  if(!autonomous||!automationActive(s))s.management.next=s.last+setting(s,'managementInterval')*1000;
   if(autonomous&&s.settings.ai&&s.nextAI<=s.last){aiTurn(s);s.nextAI=s.last+setting(s,'aiInterval')*1000;}
   if(!autonomous||!s.settings.ai)s.nextAI=s.last+setting(s,'aiInterval')*1000;
   if(autonomous&&neutralActive()&&s.nextNeutral<=s.last){neutralTurn(s);s.nextNeutral=s.last+setting(s,'neutralInterval')*1000;}
@@ -608,9 +789,10 @@ function changeOwner(s,v,owner,kind='admin',source=''){
  if(!v||!Object.hasOwn(OWNERS,owner))throw Error('Proprietário inválido.');
  const previous=v.owner;if(previous===owner)return false;
  v.owner=owner;v.loyalty=100;if(v.kind==='barbarian'&&owner!=='neutral')v.kind='normal';else if(v.kind!=='bonus'&&owner==='neutral')v.kind='barbarian';
- territoryEvent(s,v,previous,kind,source);return true;
+ territoryEvent(s,v,previous,kind,source);pruneManagement(s);return true;
 }
 function missionPosition(s,m){
+ if(m.type==='transport')return convoyPosition(s,m);
  const origin=lookup(s,m.phase==='return'?m.to:m.from);
  // If the origin village was captured, returning troops seek another village of their house.
  const original=lookup(s,m.from),fallback=m.phase==='return'&&original?.owner!==m.owner?s.villages.find(v=>v.owner===m.owner):null;
@@ -699,7 +881,7 @@ function validate(raw){
  s.reports=s.reports.filter(r=>r&&typeof r.title==='string'&&typeof r.text==='string').slice(0,120);s.logs=s.logs.filter(r=>r&&typeof r.text==='string').slice(0,200);
  if(!s.rules||typeof s.rules!=='object')s.rules={};
  s.territoryHistory=Array.isArray(s.territoryHistory)?s.territoryHistory.filter(e=>e&&typeof e.village==='string'&&Number.isInteger(e.x)&&e.x>=0&&e.x<WIDTH&&Number.isInteger(e.y)&&e.y>=0&&e.y<HEIGHT&&Object.hasOwn(OWNERS,e.owner)&&(e.previous===null||Object.hasOwn(OWNERS,e.previous))&&['conquest','admin','founding','spawn'].includes(e.kind)&&Number.isFinite(e.at)).slice(0,150).map(e=>({id:String(e.id||uid()),at:Math.min(s.last,Math.max(0,e.at)),village:e.village,name:String(e.name||'Aldeia').slice(0,50),x:e.x,y:e.y,previous:e.previous,owner:e.owner,kind:e.kind,source:String(e.source||'')})):[];
- seedSpecialVillages(s);initializeAI(s,true);return s;
+ seedSpecialVillages(s);initializeAI(s,true);initializeManagement(s);return s;
 }
-root.OW={COMBAT_FLAGS,COMBAT_FIELDS,COMBAT_CLASSES,UNIT_COMBAT,TACTICS,validTactic,validSiegeTarget,defenseFactors,attackComposition,calculateBattle,battleInput,loyalty,MAP_FLAGS,MAP_FIELDS,REGIONS,SECTOR_SIZE,regionAt,territoryMap,influenceOf,territoryEvent,changeOwner,missionPosition,RIVALS,AI_PERSONALITIES,AI_FIELDS,AI_FLAGS,updateAIProfile,aiTurn,aiDefense,aiAttack,WORLD_DEFAULTS,WORLD_FIELDS,RULE_DEFAULTS,RULE_FIELDS,BONUSES,POINTS,BASE_INCOME,PRODUCERS,warehouseBase,bonusMultiplier,buildingProduction,grossProduction,protectedResources,missionAllowed,buildingPoints,setVillageKind,neutralTurn,seedSpecialVillages,normalizeSettings,updateSettings,rescaleQueues,advanceTime,populate,deleteReports,applyRules,RES,BUILD,TROOPS,TECH,TECH_MAX,OWNERS,KEYS,WIDTH,HEIGHT,PLAYER,int,dict,sum,clone,uid,village,fresh,lookup,own,current,ownerName,level,capacity,upkeep,production,canPay,pay,reqMet,reqText,buildingCost,trainingCost,researchCost,researchLimit,buildingTime,trainingTime,researchTime,points,log,report,enqueueBuild,enqueueTrain,enqueueResearch,cancel,complete,distance,travelTime,send,tick,trade,terrain,validate};
+root.OW={MANAGEMENT_FLAGS,MANAGEMENT_FIELDS,GROUP_COLORS,managementPlan,saveGroup,deleteGroup,updatePlan,pruneManagement,batchOrder,merchantTotal,merchantFree,merchantLoad,convoyCapacity,convoyTravel,convoySpeed,transferResources,convoyPosition,recallConvoy,finishConvoy,incomingCargo,automationActive,automationTurn,COMBAT_FLAGS,COMBAT_FIELDS,COMBAT_CLASSES,UNIT_COMBAT,TACTICS,validTactic,validSiegeTarget,defenseFactors,attackComposition,calculateBattle,battleInput,loyalty,MAP_FLAGS,MAP_FIELDS,REGIONS,SECTOR_SIZE,regionAt,territoryMap,influenceOf,territoryEvent,changeOwner,missionPosition,RIVALS,AI_PERSONALITIES,AI_FIELDS,AI_FLAGS,updateAIProfile,aiTurn,aiDefense,aiAttack,WORLD_DEFAULTS,WORLD_FIELDS,RULE_DEFAULTS,RULE_FIELDS,BONUSES,POINTS,BASE_INCOME,PRODUCERS,warehouseBase,bonusMultiplier,buildingProduction,grossProduction,protectedResources,missionAllowed,buildingPoints,setVillageKind,neutralTurn,seedSpecialVillages,normalizeSettings,updateSettings,rescaleQueues,advanceTime,populate,deleteReports,applyRules,RES,BUILD,TROOPS,TECH,TECH_MAX,OWNERS,KEYS,WIDTH,HEIGHT,PLAYER,int,dict,sum,clone,uid,village,fresh,lookup,own,current,ownerName,level,capacity,upkeep,production,canPay,pay,reqMet,reqText,buildingCost,trainingCost,researchCost,researchLimit,buildingTime,trainingTime,researchTime,points,log,report,enqueueBuild,enqueueTrain,enqueueResearch,cancel,complete,distance,travelTime,send,tick,trade,terrain,validate};
 })(typeof window!=='undefined'?window:globalThis);

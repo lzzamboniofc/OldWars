@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#4b2c1d">
 <title>OldWars — Crônicas de Auren</title>
-<link rel="stylesheet" href="style.css?v=08">
-<link rel="stylesheet" href="theme.css?v=08">
+<link rel="stylesheet" href="style.css?v=09">
+<link rel="stylesheet" href="theme.css?v=09">
 </head>
 <body>
 <div id="app">
@@ -19,6 +19,7 @@
       <button class="icon-button mobile-menu" id="mobile-menu" aria-label="Abrir menu" aria-expanded="false">☰</button>
       <nav id="nav" class="kingdom-nav" aria-label="Navegação do jogo">
         <button data-page="overview" class="nav-item active"><span class="nav-icon">♜</span>Aldeia</button>
+        <button data-page="realm" class="nav-item"><span class="nav-icon">⚑</span>Reino</button>
         <button data-page="build" class="nav-item"><span class="nav-icon">▥</span>Construções<span id="nav-build" class="nav-badge"></span></button>
         <button data-page="military" class="nav-item"><span class="nav-icon">⚔</span>Exército<span id="nav-train" class="nav-badge"></span></button>
         <button data-page="map" class="nav-item"><span class="nav-icon">◈</span>Mapa</button>
@@ -44,12 +45,12 @@
   </header>
   <div class="workspace">
     <main id="main" tabindex="-1"></main>
-    <footer><span>OldWars · v0.8</span><span id="save-status">Progresso salvo localmente</span><span>Modo solo · Simulação local</span></footer>
+    <footer><span>OldWars · v0.9</span><span id="save-status">Progresso salvo localmente</span><span>Modo solo · Simulação local</span></footer>
   </div>
 </div>
 <div id="toast-area" role="status" aria-live="polite"></div>
 <dialog id="modal"><div id="modal-content"></div></dialog>
 <input type="file" id="import-file" accept=".json,application/json" hidden>
 <noscript>Ative o JavaScript no navegador para jogar OldWars.</noscript>
-<script src="engine.js?v=08"></script><script src="app.js?v=08"></script>
+<script src="engine.js?v=09"></script><script src="app.js?v=09"></script>
 </body></html>

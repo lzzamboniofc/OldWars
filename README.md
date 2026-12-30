@@ -1,4 +1,4 @@
-# OldWars — Crônicas de Auren | v0.8 offline
+# OldWars — Crônicas de Auren | v0.9 offline
 
 Jogo de estratégia medieval original para navegador, em português, com JavaScript puro, HTML e CSS. Não exige instalação, servidor, banco de dados ou internet.
 
@@ -119,3 +119,15 @@ Teste adicional: `node tests/territory.test.js`.
 - A chave do save continua a mesma. Aldeias anteriores iniciam o novo atributo em 100%, missões antigas mantêm tropas e prazos e recebem formação equilibrada; as novas regras valem para batalhas ainda não resolvidas.
 
 Testes adicionais: `node tests/combat.test.js` (especializações, formações, sorte, simulação e resolução, cerco, conquistas graduais, recuperação, evacuação, pausa, migração).
+
+## v0.9 — Gestão do reino
+
+- **Reino > Visão geral** centraliza as aldeias próprias: pontos, estoques e lotação, tropas presentes, filas e planos; pesquisa, ordenação, filtros e seleção persistente durante a navegação.
+- **Grupos**: crie até 50 agrupamentos nomeados e coloridos; uma aldeia pode pertencer a vários. Não altera o mapa nem a posse de uma aldeia. Aldeias perdidas são retiradas dos grupos.
+- **Ordens em lote**: construção, treinamento e pesquisa nas aldeias escolhidas, com resultado e motivo individual. As ordens são pagas e usam as filas/requisitos existentes; uma falha não cancela as ordens válidas.
+- **Logística**: transfere madeira, pedra, ferro, comida e ouro entre aldeias próprias e envia reforços pelas regras militares existentes. Por padrão cada nível de Mercado fornece dois mercadores, cada um transporta 1.000 recursos somados e viaja a 20 campos/hora antes dos modificadores de pesquisa/velocidade mundial. A carga sai do estoque ao enviar. Só é entregue a uma aldeia própria com espaço; o excedente volta, mantendo os mercadores ocupados até o retorno. Se a origem for perdida, o retorno se direciona a outra aldeia própria; sem aldeia ou espaço os recursos remanescentes são perdidos e registrados. Comboios podem ser recolhidos durante a ida. Rotas, relatórios e histórico mostram a movimentação.
+- **Automação**: desativada globalmente por padrão; habilite o sistema e salve planos por aldeia. Metas de edifícios e tropas (incluindo fila), reserva por recurso, destino e limite de excedentes. Cada ciclo pode adicionar uma construção, um lote de recrutamento e um transporte por aldeia; respeita requisitos, recursos, espaço, capacidade mercantil e limites. O envio considera cargas já em trânsito. O intervalo inicial é de 120 segundos; o processamento da automação offline fica limitado às últimas 24 horas, como a IA. Não gera tropas ou edifícios gratuitamente.
+- **Configurações/Admin > Gestão e logística**: controle ao vivo regras, capacidade dos mercadores, velocidade, intervalo, quantidade de aldeias por ciclo, lote máximo de tropas; inspecione histórico e conclua etapas de comboios pelo Admin. Alterar capacidade e velocidade específica de mercadores afeta novas rotas; a opção de recalcular prazos ao alterar a velocidade mundial também se aplica aos comboios existentes.
+- Migração transparente de saves anteriores; mantém a chave de armazenamento, dados das aldeias e regras existentes. Sem tribos ou diplomacia nesta versão.
+
+Verificação: `node tests/management.test.js` (logística, migração, grupos, ordens, automação e pausa); `node tests/ui-smoke.test.js` (interfaces e fluxos integrados).
