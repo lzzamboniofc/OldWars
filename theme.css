@@ -951,3 +951,197 @@ body.admin-mode .admin-top{border-color:#b2b8a9}
 @media(max-width:950px){.diplo-council,.diplo-admin-pairs{grid-template-columns:minmax(0,1fr)}.diplo-house-top h2{font-size:19px}.tribe-banner{padding:15px;gap:13px}}
 @media(max-width:520px){.diplo-house{padding:12px}.diplo-house-top{flex-wrap:wrap;gap:7px}.diplo-house-top h2{font-size:17px}.diplo-house-top .diplo-pill{margin-left:49px}.diplo-house-stats>div{padding:8px 3px}.diplo-house-stats strong{font-size:18px}.diplo-embassy-note{flex-wrap:wrap}.tribe-banner{flex-wrap:wrap}.tribe-banner h2{font-size:23px}.tribe-banner-stat{border-left:0;border-top:1px solid #c3ad81;padding:9px 0 0;width:100%;display:grid;grid-template-columns:1fr 1fr;align-items:center}.tribe-banner-stat strong:nth-of-type(2){margin-top:0}.diplo-offer{flex-wrap:wrap}.diplo-offer-actions{width:100%;text-align:left;padding-left:42px}.diplo-offer-actions .actions{justify-content:flex-start}.diplo-history time{white-space:normal;max-width:65px}}
 .diplo-focused{outline:2px solid #947244;outline-offset:1px}
+
+/* v1.0.1 — interface móvel: a página cabe na tela; apenas mapa e tabelas têm rolagem própria. */
+.scene-label .scene-short{display:none}
+@media(max-width:850px){
+  .village-layout,.world-grid,.overview-lower{min-width:0}
+  .village-layout,.world-grid{grid-template-columns:minmax(0,1fr)}
+  .scene-scroll{flex:none;overflow:visible}
+  .village-scene{min-width:0;width:100%;aspect-ratio:15/10}
+  .scene-plot{min-width:0}
+  .scene-label{max-width:calc(100% + 5px);font-size:clamp(9px,1.6vw,12px)}
+  .scene-label strong{min-width:0;overflow:hidden;text-overflow:ellipsis;padding:2px 4px}
+  .scene-level{font-size:inherit;min-width:0;padding:2px 4px;flex:none}
+  .scene-foot{flex-wrap:wrap}
+  .masthead.open .kingdom-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:5px}
+  .kingdom-nav .nav-item{justify-content:flex-start;min-height:37px;min-width:0;white-space:normal}
+  .panel,.stack,.page-head>div,.village-heading>div,.grid>*,.map-side>*{min-width:0}
+  .map-viewport{height:clamp(240px,43vh,430px);height:clamp(240px,43svh,430px);min-height:0}
+  .map-full .map-viewport{height:clamp(270px,56vh,540px);height:clamp(270px,56svh,540px)}
+  .tablescroll{max-width:100%;overflow-x:auto}
+}
+@media(max-width:600px){
+  main{padding:10px 8px 24px}
+  .masthead-inner{padding:6px 8px;gap:6px}
+  .brand{gap:6px}
+  .brand .crest{width:30px;height:38px;font-size:21px}
+  .wordmark{font-size:21px;letter-spacing:.6px}
+  .brand-sub{font-size:7px;letter-spacing:1px;margin-top:4px}
+  .account-control{gap:5px}
+  .account-control .nav-item{height:36px;min-height:36px;padding:5px 7px;font-size:11px;gap:3px}
+  .account-control .nav-icon{width:15px;font-size:15px}
+  .account-control .profile-button .avatar{display:grid;place-items:center;width:34px;height:36px;font-size:19px;flex:none}
+  .mobile-menu{width:36px;min-width:36px;height:36px}
+  .masthead.open .kingdom-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kingdom-nav .nav-item{font-size:11px;padding:6px;gap:4px}
+  .kingdom-nav .nav-icon{font-size:15px;width:15px;flex:none}
+  .resource-inner{gap:4px;padding:5px 7px;min-height:0}
+  .resource-inner .village-select{max-width:57%;padding:0;gap:4px;min-width:0}
+  .village-select>div{min-width:0}
+  .village-select select{max-width:100%;min-width:0;width:100%;font-size:14px;padding:2px 0}
+  .village-icon{font-size:20px}
+  .world-meta{min-width:0;max-width:41%}
+  .world-meta .realm-label{font-size:10px;white-space:normal;text-align:right;overflow-wrap:anywhere}
+  .resource-bar{padding-top:4px}
+  .resource{padding:1px 2px;gap:0;min-width:0}
+  .resource>div{min-width:0;max-width:100%}
+  .resource .res-icon{width:23px;height:20px}
+  .res-value{font:700 clamp(10px,3.2vw,14px)/1.2 Georgia,serif;overflow-wrap:anywhere}
+  .res-rate{font-size:9px;line-height:1.15;overflow-wrap:anywhere}
+  .res-name{font-size:9px;line-height:1.15}
+  .page-head{gap:6px;margin-bottom:9px;padding-bottom:8px;flex-wrap:wrap;align-items:center}
+  .page-head h1,.village-heading h1{font-size:23px;line-height:1.18;overflow-wrap:anywhere}
+  .page-head p,.village-heading .house-line{font-size:11px;line-height:1.4;margin-top:3px}
+  .page-head .badge{max-width:100%;white-space:normal}
+  .page-head .actions{gap:4px;width:auto}
+  .page-head .actions .btn{flex:1}
+  .village-heading{gap:7px;margin-bottom:9px}
+  .village-heading .village-summary{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .village-summary .summary-chip{padding:2px 6px;min-width:0}
+  .village-summary .summary-chip .label{font-size:10px;white-space:normal}
+  .village-summary .summary-chip .amount{font-size:16px;overflow-wrap:anywhere}
+  .village-summary>.btn{min-width:0;padding:5px;min-height:32px;font-size:12px}
+  .village-layout{gap:8px}
+  .scene-panel{border-width:2px}
+  .scene-caption{padding:5px 8px;gap:3px}
+  .scene-caption strong{font-size:14px}
+  .scene-caption span{display:none}
+  .village-scene{min-width:0;aspect-ratio:5/4}
+  .scene-plot{min-height:40px}
+  .village-scene .scene-plot .scene-label{bottom:0;transform:translate(-50%,3px);max-width:calc(100% + 4px);width:max-content;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;line-height:1.05;font-size:clamp(8px,2.45vw,11px);box-shadow:0 1px 3px #34281788}
+  .scene-label .scene-long{display:none}
+  .scene-label .scene-short{display:block;max-width:100%;padding:2px}
+  .scene-label .scene-level{min-width:0;width:100%;padding:1px 2px;border-left:0;border-top:1px solid #87592d;font-size:10px}
+  .scene-plot.selected .scene-label{border-width:1px;outline:1px solid #ffe2a3}
+  .village-scene .scene-plot .scene-progress{font-size:8px;padding:1px 2px;bottom:auto;top:-5px}
+  .scene-plot[data-stage="4"] .scene-stage-mark{font-size:12px;right:8%}
+  .scene-foot{font-size:8px;padding:5px 6px;gap:4px;justify-content:space-between}
+  .scene-foot span{gap:3px}
+  .scene-foot i{width:6px;height:6px}
+  .building-inspector{grid-template-columns:82px minmax(0,1fr)}
+  .inspector-title{padding:6px 9px}
+  .inspector-art{min-height:0}
+  .inspector-art .building-sprite{width:75px;height:82px}
+  .inspector-content{min-width:0;padding:8px;gap:6px}
+  .inspector-content h2{font-size:17px}
+  .inspector-desc{font-size:11px;line-height:1.4}
+  .inspector-next{padding:5px}
+  .inspector-next .cost-line{gap:3px}
+  .inspector-actions .btn{min-height:34px;padding:5px 7px;white-space:normal}
+  .overview-lower,.overview-lower>div:last-child{grid-template-columns:minmax(0,1fr);grid-column:auto;gap:8px}
+  .stack,.grid{gap:8px}
+  .section-space{margin-top:8px}
+  .panel-head{padding:7px 9px;gap:5px;flex-wrap:wrap}
+  .panel-head h2{font-size:16px;line-height:1.25}
+  .panel-body{padding:8px}
+  .panel-title{min-width:0}
+  .panel-title h2{overflow-wrap:anywhere}
+  .btn,.filter{min-height:34px;max-width:100%;white-space:normal}
+  .btn{padding:6px 9px;font-size:12px}
+  .filter{padding:5px 9px;font-size:11px}
+  .actions,.toolbar{gap:5px;flex-wrap:wrap}
+  .empty{padding:8px;gap:7px}
+  .empty>span{font-size:23px}
+  .table th,.table td{padding:6px 8px}
+  .field,.form-grid>*{min-width:0}
+  .field input,.field select,.field textarea{max-width:100%;min-width:0;font-size:16px}
+  .admin-top,.guide-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;gap:4px;margin-bottom:8px;padding-bottom:5px;scrollbar-width:thin}
+  .admin-top .admin-tab,.guide-tabs .admin-tab{flex:none;min-height:36px;padding:6px 10px;font-size:12px}
+  .item-card .item-art{height:87px}
+  .item-card .item-art .building-sprite{width:71px;height:79px}
+  .item-card .item-art .troop-sprite{width:75px;height:85px}
+  .item-card .item-art .art-stage{top:4px;left:4px;font-size:8px;padding:2px 4px}
+  .item-card .item-card-content{gap:6px;padding:7px}
+  .item-card .item-header{gap:4px}
+  .item-card .item-header h3{font-size:14px;overflow-wrap:anywhere}
+  .item-card .item-desc{font-size:11px;line-height:1.35;min-height:0}
+  .item-card .metrics{padding:4px}
+  .item-card .qty{min-width:0;display:flex}
+  .item-card .qty input{min-width:0;width:0;flex:1;font-size:16px}
+  .item-card .qty .btn{flex:none;min-height:34px}
+  .item-card .item-footer>.btn{min-height:33px}
+  .item-card .cost-line{gap:3px;font-size:10px}
+  .map-fold,.map-fold-panel{min-width:0;border:1px solid #b99b68;border-radius:4px;background:#efdcaf}
+  .map-fold{margin-bottom:7px}
+  .map-fold>summary,.map-fold-panel>summary{display:flex;align-items:center;gap:5px;min-height:36px;cursor:pointer;padding:6px 8px;list-style:none;font-weight:700;font-size:12px;color:#634426}
+  .map-fold>summary::-webkit-details-marker,.map-fold-panel>summary::-webkit-details-marker{display:none}
+  .map-fold>summary:after,.map-fold-panel>summary:after{content:'▾';margin-left:auto;color:#79592e;font-size:15px}
+  .map-fold[open]>summary:after,.map-fold-panel[open]>summary:after{transform:rotate(180deg)}
+  .map-fold-panel:not([open])>summary{border-bottom:0;border-radius:3px}
+  .map-fold-panel>summary h2{font-size:14px}
+  .map-fold .territory-overview{margin:0;padding:4px;gap:4px}
+  .map-fold .territory-stat{padding:7px}
+  .map-fold .territory-stat strong{font-size:18px}
+  .strategic-layout{gap:8px}
+  .strategic-map .panel-head h2{font-size:16px}
+  .map-tools{padding:5px;gap:4px;justify-content:flex-start}
+  .map-mode-select{width:100%;margin:0;gap:0}
+  .map-mode-select .filter{flex:1;min-width:0;min-height:32px;padding:4px 2px;font-size:10px}
+  .map-tools .btn,.map-tools>.filter{font-size:10px;padding:4px 5px;min-height:32px;white-space:nowrap}
+  .zoom-controls{gap:2px}
+  .zoom-controls>span{min-width:30px;font-size:10px}
+  .map-tools .zoom-controls .icon-button{width:32px;height:32px;min-width:32px}
+  .map-wrap{padding:4px}
+  .map-frame{grid-template-columns:19px minmax(0,1fr);grid-template-rows:20px minmax(0,1fr)}
+  .map-ruler-x>div{height:20px}
+  .map-viewport{height:clamp(190px,34vh,300px);height:clamp(190px,34svh,300px);min-height:0}
+  .map-full .map-viewport{height:clamp(230px,49vh,440px);height:clamp(230px,49svh,440px)}
+  .map-compass{padding:2px;gap:1px}
+  .map-compass button{width:26px;height:26px;line-height:24px}
+  .map-wrap>.map-fold{margin:4px 0 0}
+  .map-wrap>.map-fold>summary{min-height:32px;padding:4px 6px}
+  .map-route-toolbar{padding:5px;gap:4px;border-top:1px solid #c3ab7d}
+  .map-route-filters .filter{min-height:30px;padding:4px 6px}
+  .map-legend{padding:6px;gap:5px}
+  .map-caption{padding:3px 6px 6px;font-size:10px}
+  .map-side{gap:7px}
+  .map-side>.panel:not(.map-fold-panel){order:-1}
+  .map-full .map-side{display:flex;flex-direction:column;gap:7px}
+  .map-full .map-side>*{width:100%}
+  .map-side .panel-body{padding:8px}
+  .map-fold-panel .map-minimap{max-width:225px;height:auto;aspect-ratio:4/3;margin:0 auto}
+  .map-target-top .map-inspector-art{width:56px;height:55px}
+  .map-target-top .map-settlement{width:54px;height:54px}
+  .map-target-top .target-title strong{font-size:16px}
+  .map-side .target-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 9px;margin:5px 0 7px}
+  .map-side .target-meta>div{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:10px;padding:4px 0;overflow-wrap:anywhere;min-width:0}
+  .map-side .target-meta strong{font-size:12px;max-width:100%;white-space:normal;text-align:left}
+  .map-actions .btn,.map-side .map-note-actions .btn{min-height:34px;padding:5px 7px;font-size:11px}
+  .map-directory .map-search input{font-size:16px!important;min-height:34px}
+  .map-directory-list{max-height:150px}
+  .map-bottom-grid{gap:8px}
+  .map-sector-table{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .map-sector-button{padding:5px;gap:4px}
+  .map-sector-button>span{width:24px;height:24px;font-size:10px}
+  .map-sector-button strong{font-size:11px}
+  .map-sector-button small{font-size:9px}
+  footer{padding:8px 9px;gap:5px}
+}
+@media(max-width:360px){
+  .masthead-inner{padding-inline:5px;gap:4px}
+  .wordmark{font-size:19px}
+  .brand .crest{width:26px;height:34px}
+  .brand-sub{font-size:6px}
+  .account-control .nav-item{padding-inline:5px}
+  .mobile-menu,.account-control .profile-button .avatar{min-width:32px;width:32px}
+  .kingdom-nav .nav-item{font-size:10px;padding:5px 3px}
+  .kingdom-nav .nav-icon{font-size:13px;width:13px}
+  .resource .res-rate{font-size:8px}
+  .village-scene{aspect-ratio:6/5}
+  .scene-label .scene-short{font-size:8px;padding:2px 1px}
+  .scene-plot .scene-level{font-size:9px}
+  .building-inspector{grid-template-columns:68px minmax(0,1fr)}
+  .inspector-art .building-sprite{width:64px;height:72px}
+  .map-sector-table{grid-template-columns:minmax(0,1fr)}
+}

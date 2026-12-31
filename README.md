@@ -1,6 +1,13 @@
-# OldWars — Crônicas de Auren | v1.0 offline
+# OldWars — Crônicas de Auren | v1.0.1 offline
 
 Jogo de estratégia medieval original para navegador, em português, com JavaScript puro, HTML e CSS. Não exige instalação, servidor, banco de dados ou internet.
+
+## v1.0.1 — Revisão mobile
+
+- Vista interativa da aldeia ajustada à largura da tela, com nomes compactos, níveis e os 18 edifícios selecionáveis.
+- Mapa com zoom inicial mais distante em celulares, altura limitada à tela, visão ampla opcional e navegação interna em ambas as direções. Resumo territorial, legenda/rotas, minimapa, setores e busca podem ser expandidos conforme a necessidade.
+- Menus, recursos, configurações, cartões, filtros e painéis compactados; acesso ao Admin e às configurações mantido no celular. O modo desktop mantém o layout existente.
+- Sem alterações nas regras, no motor ou na chave de armazenamento das partidas.
 
 ## Novidades v0.3
 
